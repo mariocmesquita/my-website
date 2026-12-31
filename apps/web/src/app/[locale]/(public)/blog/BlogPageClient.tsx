@@ -1,17 +1,15 @@
 'use client';
 
 import { type PostListItem } from '@my-website/schemas/post';
-import { format } from 'date-fns';
-import { enUS, ptBR } from 'date-fns/locale';
-import { ArrowUpDown, Heart, Search, X } from 'lucide-react';
-import Image from 'next/image';
+import { ArrowUpDown, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useRef, useState } from 'react';
 
+import { RowLink, RowsEnd } from '@/components/site/RowLink';
 import { FilterPopover } from '@/components/ui/FilterPopover';
-import { TechBadge } from '@/components/ui/TechBadge';
 import { useFilterParams } from '@/hooks/useFilterParams';
-import { Link, useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
+import { type FormatLocale, formatShortDate } from '@/lib/format';
 
 interface BlogPageClientProps {
   posts: PostListItem[];
@@ -101,171 +99,112 @@ export function BlogPageClient({ posts, locale }: BlogPageClientProps) {
   }, [allTechs, techSearch]);
 
   return (
-    <div>
-      <div className="space-y-3 md:space-y-0 md:flex md:flex-wrap md:items-center md:gap-3 mb-8">
-        <div className="relative w-full md:flex-1 md:min-w-48">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/40 pointer-events-none" />
-          <input
-            type="text"
-            placeholder={t('searchPlaceholder')}
-            value={q}
-            onChange={(e) => updateParams({ q: e.target.value || null })}
-            className="w-full h-10 pl-9 pr-4 bg-brand/5 border border-brand/20 rounded-xl font-sans text-[14px] text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-brand/50 transition-colors"
+    <>
+      <div className="site-wrap flex flex-wrap gap-3 pb-7">
+        <input
+          type="text"
+          aria-label={t('searchPlaceholder')}
+          placeholder={t('searchPlaceholder')}
+          value={q}
+          onChange={(e) => updateParams({ q: e.target.value || null })}
+          className="field flex-[1_1_260px] text-ink placeholder:text-mut focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        />
+
+        {allTags.length > 0 && (
+          <FilterPopover
+            label={t('categoryFilter')}
+            count={selectedTags.length}
+            searchRef={tagSearchRef}
+            searchValue={tagSearch}
+            onSearchChange={setTagSearch}
+            options={filteredTagOptions}
+            selected={selectedTags}
+            onToggle={toggleTag}
+            onClear={() => updateParams({ tag: null })}
+            onOpenChange={(open) => {
+              if (open) setTimeout(() => tagSearchRef.current?.focus(), 50);
+              else setTagSearch('');
+            }}
           />
-        </div>
+        )}
 
-        <div className="flex flex-wrap items-center gap-2 md:gap-3">
-          {allTags.length > 0 && (
-            <FilterPopover
-              label={t('categoryFilter')}
-              count={selectedTags.length}
-              searchRef={tagSearchRef}
-              searchValue={tagSearch}
-              onSearchChange={setTagSearch}
-              options={filteredTagOptions}
-              selected={selectedTags}
-              onToggle={toggleTag}
-              onClear={() => updateParams({ tag: null })}
-              onOpenChange={(open) => {
-                if (open) setTimeout(() => tagSearchRef.current?.focus(), 50);
-                else setTagSearch('');
-              }}
-            />
-          )}
+        {allTechs.length > 0 && (
+          <FilterPopover
+            label={t('techFilter')}
+            count={selectedTechs.length}
+            searchRef={techSearchRef}
+            searchValue={techSearch}
+            onSearchChange={setTechSearch}
+            options={filteredTechOptions}
+            selected={selectedTechs}
+            onToggle={toggleTech}
+            onClear={() => updateParams({ tech: null })}
+            onOpenChange={(open) => {
+              if (open) setTimeout(() => techSearchRef.current?.focus(), 50);
+              else setTechSearch('');
+            }}
+          />
+        )}
 
-          {allTechs.length > 0 && (
-            <FilterPopover
-              label={t('techFilter')}
-              count={selectedTechs.length}
-              searchRef={techSearchRef}
-              searchValue={techSearch}
-              onSearchChange={setTechSearch}
-              options={filteredTechOptions}
-              selected={selectedTechs}
-              onToggle={toggleTech}
-              onClear={() => updateParams({ tech: null })}
-              onOpenChange={(open) => {
-                if (open) setTimeout(() => techSearchRef.current?.focus(), 50);
-                else setTechSearch('');
-              }}
-            />
-          )}
+        <button
+          type="button"
+          onClick={toggleSort}
+          className="field gap-2 text-ink cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          <ArrowUpDown className="w-4 h-4" aria-hidden="true" />
+          {sort === 'newest' ? t('sortNewest') : t('sortOldest')}
+        </button>
 
+        {hasFilters && (
           <button
-            onClick={toggleSort}
-            className="inline-flex items-center gap-2 h-10 px-4 bg-brand/5 border border-brand/20 rounded-xl font-sans text-[14px] text-foreground/70 hover:bg-brand/10 hover:border-brand/40 transition-colors whitespace-nowrap"
+            type="button"
+            onClick={clearFilters}
+            className="inline-flex items-center gap-1.5 min-h-[46px] px-2 text-mut underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
-            <ArrowUpDown className="w-3.5 h-3.5" />
-            {sort === 'newest' ? t('sortNewest') : t('sortOldest')}
+            <X className="w-4 h-4" aria-hidden="true" />
+            {t('clear')}
           </button>
-
-          {hasFilters && (
-            <button
-              onClick={clearFilters}
-              className="inline-flex items-center gap-1.5 h-10 px-3 text-[13px] font-sans text-foreground/50 hover:text-foreground/80 transition-colors"
-            >
-              <X className="w-3.5 h-3.5" />
-              {t('clear')}
-            </button>
-          )}
-        </div>
+        )}
       </div>
 
       {filtered.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <section className="site-wrap pb-24">
           {filtered.map((post) => (
-            <BlogGridCard key={post.id} post={post} locale={locale} />
+            <BlogRow key={post.id} post={post} locale={locale === 'pt' ? 'pt' : 'en'} />
           ))}
-        </div>
+          <RowsEnd />
+        </section>
       ) : (
-        <div className="flex flex-col items-center justify-center py-24 text-center">
-          <p className="font-spectral text-[18px] text-foreground/60">{t('noResults')}</p>
+        <div className="site-wrap pt-3 pb-24 flex flex-col items-start gap-3">
+          <p className="text-mut">{t('noResults')}</p>
           {hasFilters && (
             <button
+              type="button"
               onClick={clearFilters}
-              className="mt-3 font-sans text-[14px] text-olive hover:opacity-75 transition-opacity"
+              className="text-ink underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               {t('clearFilters')}
             </button>
           )}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
-function BlogGridCard({ post, locale }: { post: PostListItem; locale: string }) {
-  const dateFnsLocale = locale === 'pt' ? ptBR : enUS;
-  const datePattern = locale === 'pt' ? "dd 'de' MMM, yyyy" : 'MMM dd, yyyy';
-
-  const formattedDate = post.publishDate
-    ? format(new Date(post.publishDate), datePattern, { locale: dateFnsLocale })
-    : null;
-
+function BlogRow({ post, locale }: { post: PostListItem; locale: FormatLocale }) {
   return (
-    <Link
-      href={`/blog/${post.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-brand/15 bg-background hover:border-brand/40 hover:shadow-lg hover:shadow-brand/5 transition-all duration-200"
-    >
-      <div className="relative w-full aspect-video overflow-hidden bg-gradient-to-br from-stone-200 to-stone-300">
-        {post.bannerImage ? (
-          <Image
-            src={post.bannerImage}
-            alt={post.title}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover group-hover:scale-[1.02] transition-transform duration-300"
-          />
-        ) : (
-          <div className="h-full w-full bg-gradient-to-br from-stone-200 to-stone-300 group-hover:from-stone-300 group-hover:to-stone-400 transition-colors duration-300" />
-        )}
-      </div>
-      <div className="flex flex-col flex-1 p-5 gap-3">
-        <div>
-          <p className="font-spectral font-bold text-[16px] text-foreground group-hover:text-olive transition-colors leading-snug">
-            {post.title}
-          </p>
-          <p className="font-spectral text-[14px] text-foreground/70 leading-[1.6] mt-1.5 line-clamp-3">
-            {post.summary}
-          </p>
-        </div>
-        <div className="mt-auto pt-1 space-y-2">
-          {post.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {post.tags.slice(0, 3).map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center h-5 px-2 rounded-full bg-brand/10 font-sans text-[11px] text-brand/80"
-                >
-                  {tag}
-                </span>
-              ))}
-              {post.tags.length > 3 && (
-                <span className="inline-flex items-center h-5 px-2 font-sans text-[11px] text-foreground/40">
-                  +{post.tags.length - 3}
-                </span>
-              )}
-            </div>
-          )}
-          <div className="flex flex-wrap gap-1.5">
-            {post.techStack.slice(0, 3).map((tech) => (
-              <TechBadge key={tech} label={tech} />
-            ))}
-            {post.techStack.length > 3 && (
-              <span className="inline-flex items-center h-7 px-2 text-[12px] font-sans text-foreground/40">
-                +{post.techStack.length - 3}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center justify-between font-sans text-[12px] text-foreground/40">
-            {formattedDate && <span>{formattedDate}</span>}
-            <span className="flex items-center gap-1 ml-auto">
-              <Heart className="w-3 h-3" />
-              {post.likesCount}
-            </span>
-          </div>
-        </div>
-      </div>
-    </Link>
+    <RowLink href={`/blog/${post.slug}`} className="py-[26px]">
+      <span className="w-[110px] text-[15px] text-mut">
+        {post.publishDate ? formatShortDate(post.publishDate, locale) : ''}
+      </span>
+      <span className="flex flex-[1_1_320px] flex-col gap-1.5">
+        <strong className="text-[22px] leading-[1.2] font-bold group-hover:underline decoration-acc decoration-2">
+          {post.title}
+        </strong>
+        <span className="text-mut">{post.summary}</span>
+      </span>
+      {post.tags[0] && <span className="text-[15px] text-mut">{post.tags[0]}</span>}
+    </RowLink>
   );
 }

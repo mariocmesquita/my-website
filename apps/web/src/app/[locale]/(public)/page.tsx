@@ -1,11 +1,9 @@
-import { Footer } from '@/components/layout/Footer';
-import { Navbar } from '@/components/layout/Navbar';
-import { Sidebar } from '@/components/layout/Sidebar';
-import { AboutSection } from '@/components/sections/AboutSection';
+import { SceneArt } from '@/components/art/SceneArt';
 import { CareerSection } from '@/components/sections/CareerSection';
+import { ContactSection } from '@/components/sections/ContactSection';
+import { HeroSection } from '@/components/sections/HeroSection';
 import { PostsSection } from '@/components/sections/PostsSection';
 import { ProjectsSection } from '@/components/sections/ProjectsSection';
-import { BackToTopButton } from '@/components/ui/BackToTopButton';
 import { getCareerData } from '@/server/career';
 import { getPublishedPosts } from '@/server/post';
 import { getProfileData } from '@/server/profile';
@@ -24,32 +22,20 @@ export default async function Home({ params }: HomeProps) {
     getPublishedPosts(locale),
   ]);
 
+  const hasLists = posts.length > 0 || careers.length > 0;
+
   return (
-    <div className="min-h-screen bg-background">
-      {/* Mobile: sticky full-width navbar */}
-      <div className="sticky top-0 z-50 lg:hidden">
-        <Navbar />
-      </div>
-
-      <div className="mx-auto max-w-[1200px] flex flex-col lg:flex-row min-h-screen">
-        <aside className="w-full lg:w-[38%] lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:shrink-0">
-          <Sidebar profile={profile} />
-        </aside>
-
-        <main className="flex-1 min-w-0 px-5 md:px-8 lg:pl-10 lg:pr-6">
-          {/* Desktop: navbar inside main column */}
-          <div className="hidden lg:block">
-            <Navbar />
-          </div>
-          <AboutSection profile={profile} />
-          <CareerSection entries={careers} />
-          <ProjectsSection projects={projects} locale={locale} />
+    <>
+      <HeroSection profile={profile} careers={careers} locale={locale} />
+      <SceneArt />
+      <ProjectsSection projects={projects} />
+      {hasLists && (
+        <div className="site-wrap grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-x-[72px] gap-y-14 pt-10 pb-[88px]">
           <PostsSection posts={posts} locale={locale} />
-          <Footer />
-        </main>
-      </div>
-
-      <BackToTopButton />
-    </div>
+          <CareerSection entries={careers} />
+        </div>
+      )}
+      <ContactSection email={profile?.email} socialLinks={profile?.socialLinks} />
+    </>
   );
 }

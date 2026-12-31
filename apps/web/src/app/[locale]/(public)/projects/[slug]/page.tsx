@@ -1,12 +1,10 @@
-import { ArrowUpRight, ChevronLeft } from 'lucide-react';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
-import { Navbar } from '@/components/layout/Navbar';
+import { BackLink } from '@/components/site/BackLink';
+import { ImageSlot } from '@/components/site/ImageSlot';
 import { NotTranslatedBanner } from '@/components/ui/NotTranslatedBanner';
-import { TechBadge } from '@/components/ui/TechBadge';
-import { Link } from '@/i18n/navigation';
+import { formatShortDate } from '@/lib/format';
 import { getPublishedPosts } from '@/server/post';
 import { getProjectDetail } from '@/server/project';
 
@@ -30,93 +28,76 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   const relatedPosts = posts.filter((p) => project.relatedPostIds.includes(p.id));
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="sticky top-0 z-50 lg:hidden">
-        <Navbar />
+    <>
+      {project.translated === false && <NotTranslatedBanner />}
+
+      <BackLink href="/projects">{t('backToList')}</BackLink>
+
+      <header className="site-wrap flex flex-col items-start gap-[18px] pt-7 pb-10">
+        {project.publishDate && (
+          <span className="text-mut text-[15px]">
+            {formatShortDate(project.publishDate, locale === 'pt' ? 'pt' : 'en')}
+          </span>
+        )}
+        <h1 className="text-[clamp(40px,5.4vw,68px)] leading-none tracking-[-0.03em] font-bold text-balance">
+          {project.title}
+        </h1>
+        <p className="text-[21px] max-w-[30em]">{project.summary}</p>
+        {project.githubLink && (
+          <a
+            href={project.githubLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-acc"
+          >
+            {t('viewOnGithub')}
+          </a>
+        )}
+      </header>
+
+      <div className="site-wrap">
+        <ImageSlot
+          src={project.bannerImage}
+          alt={project.title}
+          sizes="(max-width: 1120px) 100vw, 1120px"
+          className="w-full aspect-[16/8]"
+          priority
+        />
       </div>
 
-      <div className="mx-auto max-w-[1200px] px-5 md:px-8 lg:px-6 pb-20">
-        <div className="hidden lg:block">
-          <Navbar />
-        </div>
-
-        <Link
-          href="/projects"
-          className="inline-flex items-center gap-1 font-sans text-[13px] text-foreground/50 hover:text-olive transition-colors mb-8 pt-6 lg:pt-0"
-        >
-          <ChevronLeft className="w-3.5 h-3.5" />
-          {t('backToList')}
-        </Link>
-
-        {project.translated === false && <NotTranslatedBanner />}
-
-        {/* Banner */}
-        {project.bannerImage && (
-          <div className="mb-10 mx-auto max-w-2xl overflow-hidden rounded-2xl border border-brand/15">
-            <Image
-              src={project.bannerImage}
-              alt={project.title}
-              width={1280}
-              height={720}
-              sizes="(max-width: 1200px) 100vw, 1200px"
-              className="w-full h-auto"
-              priority
-            />
-          </div>
-        )}
-
-        {/* Header */}
-        <header className="mb-10 pb-10 border-b border-brand/10">
-          <h1 className="font-spectral font-bold text-[26px] md:text-[34px] text-foreground leading-tight mb-3">
-            {project.title}
-          </h1>
-          <p className="font-spectral text-[17px] text-foreground/65 leading-[1.7] mb-6">
-            {project.summary}
-          </p>
-          {project.githubLink && (
-            <a
-              href={project.githubLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 h-9 px-4 bg-brand text-brand-foreground rounded-xl font-sans text-[13px] hover:opacity-85 transition-opacity"
-            >
-              {t('viewOnGithub')}
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          )}
-        </header>
-
-        {/* Tech stack */}
-        {project.techStack.length > 0 && (
-          <div className="mb-10">
-            <p className="font-sans text-[11px] uppercase tracking-[0.14em] text-foreground/40 mb-3">
-              {t('stackLabel')}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {project.techStack.map((tech) => (
-                <TechBadge key={tech} label={tech} />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Description */}
+      <div className="site-wrap flex flex-wrap gap-x-14 gap-y-10 items-start pt-14">
         {project.description && (
-          <section className="mb-10">
-            <p className="font-sans text-[11px] uppercase tracking-[0.14em] text-foreground/40 mb-4">
-              {t('aboutProject')}
-            </p>
-            <div className="font-spectral text-[16px] text-foreground/80 leading-[1.8] whitespace-pre-wrap">
-              {project.description}
-            </div>
+          <section className="flex-[999_1_520px] min-w-0 flex flex-col gap-[18px]">
+            <h2 className="text-[28px] tracking-[-0.015em] font-bold">{t('aboutProject')}</h2>
+            {project.description
+              .split(/\n\s*\n/)
+              .filter((paragraph) => paragraph.trim())
+              .map((paragraph, i) => (
+                <p key={i} className="text-[19px] leading-[1.65] whitespace-pre-line">
+                  {paragraph.trim()}
+                </p>
+              ))}
           </section>
         )}
 
-        {/* Screenshots */}
-        <ScreenshotsLightbox project={project} />
-
-        {relatedPosts.length > 0 && <RelatedPosts posts={relatedPosts} locale={locale} />}
+        {project.techStack.length > 0 && (
+          <aside className="flex-[1_1_240px] flex flex-col gap-3">
+            <h2 className="text-[28px] tracking-[-0.015em] font-bold">{t('stackLabel')}</h2>
+            <div>
+              {project.techStack.map((tech) => (
+                <div key={tech} className="py-[10px] border-t border-hair">
+                  {tech}
+                </div>
+              ))}
+              <div className="border-t border-hair" />
+            </div>
+          </aside>
+        )}
       </div>
-    </div>
+
+      <ScreenshotsLightbox project={project} />
+
+      {relatedPosts.length > 0 && <RelatedPosts posts={relatedPosts} locale={locale} />}
+    </>
   );
 }

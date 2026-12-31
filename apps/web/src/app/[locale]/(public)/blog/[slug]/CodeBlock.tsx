@@ -1,6 +1,7 @@
 'use client';
 
 import { Check, Copy } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -11,6 +12,7 @@ interface CodeBlockProps {
 }
 
 export function CodeBlock({ children, className }: CodeBlockProps) {
+  const t = useTranslations('codeBlock');
   const [copied, setCopied] = useState(false);
 
   const language = className?.replace('language-', '') ?? 'text';
@@ -24,47 +26,42 @@ export function CodeBlock({ children, className }: CodeBlockProps) {
   };
 
   return (
-    <div className="relative my-5 rounded-xl border border-white/10 bg-[#1e1e1e] overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-white/10">
-        {language && language !== 'text' ? (
-          <span className="font-sans text-[11px] uppercase tracking-[0.12em] text-[#d4d4d4]/50">
-            {language}
-          </span>
-        ) : (
-          <span />
-        )}
-        <button
-          type="button"
-          onClick={handleCopy}
-          className="flex items-center gap-1.5 font-sans text-[12px] text-[#d4d4d4]/50 hover:text-[#d4d4d4] transition-colors"
-          title="Copiar código"
-        >
-          {copied ? (
-            <>
-              <Check size={13} />
-              Copiado!
-            </>
-          ) : (
-            <>
-              <Copy size={13} />
-              Copiar
-            </>
-          )}
-        </button>
-      </div>
-      <SyntaxHighlighter
-        language={language}
-        style={vscDarkPlus}
-        PreTag="div"
-        customStyle={{
-          margin: 0,
-          background: 'transparent',
-          padding: '1.25rem 1.5rem',
-          fontSize: '14px',
-        }}
+    <div className="relative flex flex-col bg-ink text-paper">
+      <button
+        type="button"
+        onClick={handleCopy}
+        className="self-end mt-2 mr-3 md:absolute md:right-3 md:top-3 md:m-0 z-10 inline-flex cursor-pointer items-center gap-1.5 bg-transparent px-1 text-[14px] text-paper/70 hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
       >
-        {code}
-      </SyntaxHighlighter>
+        {copied ? (
+          <>
+            <Check size={14} aria-hidden="true" />
+            {t('copied')}
+          </>
+        ) : (
+          <>
+            <Copy size={14} aria-hidden="true" />
+            {t('copy')}
+          </>
+        )}
+      </button>
+      <div className="pt-1 md:pt-5">
+        <SyntaxHighlighter
+          language={language}
+          style={vscDarkPlus}
+          PreTag="div"
+          customStyle={{
+            margin: 0,
+            background: 'transparent',
+            padding: '0 22px 20px',
+            fontSize: '15px',
+            lineHeight: 1.6,
+            overflowX: 'auto',
+          }}
+          codeTagProps={{ className: 'font-mono' }}
+        >
+          {code}
+        </SyntaxHighlighter>
+      </div>
     </div>
   );
 }

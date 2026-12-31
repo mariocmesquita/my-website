@@ -1,13 +1,12 @@
 'use client';
 
 import { type ProjectListItem } from '@my-website/schemas/project';
-import { ArrowUpDown, Search, X } from 'lucide-react';
-import Image from 'next/image';
+import { ArrowUpDown, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useRef, useState } from 'react';
 
+import { ImageSlot } from '@/components/site/ImageSlot';
 import { FilterPopover } from '@/components/ui/FilterPopover';
-import { TechBadge } from '@/components/ui/TechBadge';
 import { useFilterParams } from '@/hooks/useFilterParams';
 import { Link, useRouter } from '@/i18n/navigation';
 
@@ -70,120 +69,96 @@ export function ProjectsPageClient({ projects }: ProjectsPageClientProps) {
   }, [allTechs, techSearch]);
 
   return (
-    <div>
-      <div className="space-y-3 md:space-y-0 md:flex md:flex-wrap md:items-center md:gap-3 mb-8">
-        <div className="relative w-full md:flex-1 md:min-w-48">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/40 pointer-events-none" />
-          <input
-            type="text"
-            placeholder={t('searchPlaceholder')}
-            value={q}
-            onChange={(e) => updateParams({ q: e.target.value || null })}
-            className="w-full h-10 pl-9 pr-4 bg-brand/5 border border-brand/20 rounded-xl font-sans text-[14px] text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-brand/50 transition-colors"
+    <>
+      <div className="site-wrap flex flex-wrap gap-3 pb-7">
+        <input
+          type="text"
+          aria-label={t('searchPlaceholder')}
+          placeholder={t('searchPlaceholder')}
+          value={q}
+          onChange={(e) => updateParams({ q: e.target.value || null })}
+          className="field flex-[1_1_260px] text-ink placeholder:text-mut focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        />
+
+        {allTechs.length > 0 && (
+          <FilterPopover
+            label={t('techFilter')}
+            count={selectedTechs.length}
+            searchRef={techSearchRef}
+            searchValue={techSearch}
+            onSearchChange={setTechSearch}
+            options={filteredTechOptions}
+            selected={selectedTechs}
+            onToggle={toggleTech}
+            onClear={() => updateParams({ tech: null })}
+            onOpenChange={(open) => {
+              if (open) setTimeout(() => techSearchRef.current?.focus(), 50);
+              else setTechSearch('');
+            }}
           />
-        </div>
+        )}
 
-        <div className="flex flex-wrap items-center gap-2 md:gap-3">
-          {allTechs.length > 0 && (
-            <FilterPopover
-              label={t('techFilter')}
-              count={selectedTechs.length}
-              searchRef={techSearchRef}
-              searchValue={techSearch}
-              onSearchChange={setTechSearch}
-              options={filteredTechOptions}
-              selected={selectedTechs}
-              onToggle={toggleTech}
-              onClear={() => updateParams({ tech: null })}
-              onOpenChange={(open) => {
-                if (open) setTimeout(() => techSearchRef.current?.focus(), 50);
-                else setTechSearch('');
-              }}
-            />
-          )}
+        <button
+          type="button"
+          onClick={toggleSort}
+          className="field gap-2 text-ink cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          <ArrowUpDown className="w-4 h-4" aria-hidden="true" />
+          {sort === 'newest' ? t('sortNewest') : t('sortOldest')}
+        </button>
 
+        {hasFilters && (
           <button
-            onClick={toggleSort}
-            className="inline-flex items-center gap-2 h-10 px-4 bg-brand/5 border border-brand/20 rounded-xl font-sans text-[14px] text-foreground/70 hover:bg-brand/10 hover:border-brand/40 transition-colors whitespace-nowrap"
+            type="button"
+            onClick={clearFilters}
+            className="inline-flex items-center gap-1.5 min-h-[46px] px-2 text-mut underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
-            <ArrowUpDown className="w-3.5 h-3.5" />
-            {sort === 'newest' ? t('sortNewest') : t('sortOldest')}
+            <X className="w-4 h-4" aria-hidden="true" />
+            {t('clear')}
           </button>
-
-          {hasFilters && (
-            <button
-              onClick={clearFilters}
-              className="inline-flex items-center gap-1.5 h-10 px-3 text-[13px] font-sans text-foreground/50 hover:text-foreground/80 transition-colors"
-            >
-              <X className="w-3.5 h-3.5" />
-              {t('clear')}
-            </button>
-          )}
-        </div>
+        )}
       </div>
 
       {filtered.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <section className="site-wrap pt-3 pb-24 grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-x-10 gap-y-14">
           {filtered.map((project) => (
             <ProjectGridCard key={project.id} project={project} />
           ))}
-        </div>
+        </section>
       ) : (
-        <div className="flex flex-col items-center justify-center py-24 text-center">
-          <p className="font-spectral text-[18px] text-foreground/60">{t('noResults')}</p>
+        <div className="site-wrap pt-3 pb-24 flex flex-col items-start gap-3">
+          <p className="text-mut">{t('noResults')}</p>
           {hasFilters && (
             <button
+              type="button"
               onClick={clearFilters}
-              className="mt-3 font-sans text-[14px] text-olive hover:opacity-75 transition-opacity"
+              className="text-ink underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               {t('clearFilters')}
             </button>
           )}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
 function ProjectGridCard({ project }: { project: ProjectListItem }) {
   return (
-    <Link
-      href={`/projects/${project.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-brand/15 bg-background hover:border-brand/40 hover:shadow-lg hover:shadow-brand/5 transition-all duration-200"
-    >
-      <div className="relative w-full aspect-video overflow-hidden bg-gradient-to-br from-stone-200 to-stone-300">
-        {project.bannerImage ? (
-          <Image
-            src={project.bannerImage}
-            alt={project.title}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover group-hover:scale-[1.02] transition-transform duration-300"
-          />
-        ) : (
-          <div className="h-full w-full bg-gradient-to-br from-stone-200 to-stone-300 group-hover:from-stone-300 group-hover:to-stone-400 transition-colors duration-300" />
-        )}
-      </div>
-      <div className="flex flex-col flex-1 p-5 gap-3">
-        <div>
-          <p className="font-spectral font-bold text-[16px] text-foreground group-hover:text-olive transition-colors leading-snug">
-            {project.title}
-          </p>
-          <p className="font-spectral text-[14px] text-foreground/70 leading-[1.6] mt-1.5 line-clamp-3">
-            {project.summary}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-1.5 mt-auto pt-1">
-          {project.techStack.slice(0, 4).map((tech) => (
-            <TechBadge key={tech} label={tech} />
-          ))}
-          {project.techStack.length > 4 && (
-            <span className="inline-flex items-center h-7 px-2.5 text-[12px] font-sans text-foreground/50">
-              +{project.techStack.length - 4}
-            </span>
-          )}
-        </div>
-      </div>
+    <Link href={`/projects/${project.slug}`} className="flex flex-col gap-[14px] no-underline">
+      <ImageSlot
+        src={project.bannerImage}
+        alt={project.title}
+        sizes="(max-width: 640px) 100vw, (max-width: 1120px) 50vw, 360px"
+        className="w-full aspect-[16/10]"
+      />
+      <h3 className="pt-1 text-[26px] leading-[1.15] tracking-[-0.01em] font-bold">
+        {project.title}
+      </h3>
+      <p className="text-mut">{project.summary}</p>
+      {project.techStack.length > 0 && (
+        <p className="text-[15px]">{project.techStack.join(', ')}</p>
+      )}
     </Link>
   );
 }

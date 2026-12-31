@@ -49,6 +49,16 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+  --color-paper: var(--site-paper);
+  --color-surf: var(--site-surf);
+  --color-ink: var(--site-ink);
+  --color-mut: var(--site-mut);
+  --color-hair: var(--site-hair);
+  --color-tint: var(--site-tint);
+  --color-acc: var(--site-acc);
+  --color-acc-ink: var(--site-acc-ink);
+  --font-satoshi: var(--font-satoshi);
+  --font-oxanium: var(--font-oxanium);
 }
 
 :root {
@@ -87,6 +97,14 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --site-paper: #ecefea;
+  --site-surf: #f2f4f0;
+  --site-ink: #191c1a;
+  --site-mut: #525852;
+  --site-hair: #b9bfb8;
+  --site-tint: #d6dbd4;
+  --site-acc: #e2a614;
+  --site-acc-ink: #7a5600;
 }
 
 .dark {
@@ -133,6 +151,103 @@
   button {
     cursor: pointer;
   }
+
+  .site {
+    position: relative;
+    overflow-x: clip;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-satoshi), system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .site *,
+  .site ::before,
+  .site ::after {
+    border-color: var(--color-hair);
+  }
+  .site a {
+    text-decoration-line: underline;
+    text-underline-offset: 4px;
+  }
+  .site a:hover {
+    color: var(--color-acc-ink);
+  }
+  .site h2 {
+    font-size: clamp(30px, 3.4vw, 42px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  body:has(.site) {
+    background: var(--color-paper);
+  }
+  .site::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.1 0 0 0 0 0.12 0 0 0 0 0.1 0.55 0 0 0 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 240px 240px;
+  }
+}
+
+@utility site-wrap {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4.4vw, 56px);
+  position: relative;
+  box-sizing: border-box;
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--color-ink);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 16px;
+  color: var(--color-ink);
+  background: transparent;
+  cursor: pointer;
+  &:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+}
+
+@utility btn-acc {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--color-acc);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 16px;
+  color: var(--color-ink);
+  background: var(--color-acc);
+  cursor: pointer;
+  &:hover {
+    background: var(--color-acc);
+    color: var(--color-ink);
+  }
+}
+
+@utility field {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--color-ink);
+  background: var(--color-surf);
+  font-size: 16px;
+  color: var(--color-mut);
 }
 
 /* Webkit (Chrome, Safari, Edge) — all scrollbars */
@@ -153,4 +268,26 @@
 /* Firefox */
 * {
   scrollbar-color: #4a342899 #f3e9dc;
+}
+
+/* Site público: barra de rolagem nos tons do site, não do tema antigo */
+html:has(.site),
+html:has(.site) * {
+  scrollbar-color: color-mix(in srgb, var(--site-ink) 40%, transparent) var(--site-paper);
+}
+html:has(.site)::-webkit-scrollbar-track,
+html:has(.site) *::-webkit-scrollbar-track {
+  background: var(--site-paper);
+}
+html:has(.site)::-webkit-scrollbar-thumb,
+html:has(.site) *::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--site-ink) 40%, transparent);
+}
+
+/* Site público: foco de teclado visível em tinta (utilitários focus-visible:* continuam vencendo) */
+@layer base {
+  .site :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
 }
