@@ -15,17 +15,21 @@ export function ClickableBannerImage({ src, alt }: ClickableBannerImageProps) {
 
   return (
     <>
-      <div className="cursor-zoom-in" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="block w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      >
         <NextImage
           src={src}
           alt={alt}
           width={1280}
           height={720}
-          sizes="(max-width: 728px) 100vw, 728px"
-          className="w-full h-auto"
+          sizes="(max-width: 760px) 100vw, 720px"
+          className="aspect-video w-full object-cover"
           priority
         />
-      </div>
+      </button>
       {open && <Lightbox src={src} alt={alt} onClose={() => setOpen(false)} />}
     </>
   );

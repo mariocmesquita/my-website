@@ -1,42 +1,60 @@
 import { type ProjectListItem } from '@my-website/schemas/project';
-import { ArrowUpRight } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 
-import { ProjectCard } from '@/components/ui/ProjectCard';
+import { ImageSlot } from '@/components/site/ImageSlot';
+import { RowLink, RowsEnd } from '@/components/site/RowLink';
+import { SectionHead } from '@/components/site/SectionHead';
 import { Link } from '@/i18n/navigation';
 
 interface ProjectsSectionProps {
   projects: ProjectListItem[];
-  locale: string;
 }
 
-export function ProjectsSection({ projects, locale }: ProjectsSectionProps) {
-  const t = useTranslations('projects');
-  const visible = projects.slice(0, 3);
+export async function ProjectsSection({ projects }: ProjectsSectionProps) {
+  const t = await getTranslations('projects');
+  const [featured, ...others] = projects;
+
+  if (!featured) return null;
+
+  const rest = others.slice(0, 3);
 
   return (
-    <section id="projects" className="mt-10 lg:mt-16">
-      <h2 className="font-spectral font-bold text-[19px] text-foreground mb-4 lg:mb-7">
-        {t('heading')}
-      </h2>
-
-      {visible.length > 0 ? (
-        <div className="space-y-5 lg:space-y-9">
-          {visible.map((project) => (
-            <ProjectCard key={project.id} project={project} locale={locale} />
-          ))}
-        </div>
-      ) : (
-        <p className="text-sm text-muted-foreground">{t('empty')}</p>
-      )}
-
+    <section className="site-wrap flex flex-col gap-8 py-[72px]">
+      <SectionHead title={t('pageHeading')} linkLabel={t('viewAll')} href="/projects" />
       <Link
-        href="/projects"
-        className="inline-flex items-center gap-1 mt-4 lg:mt-7 font-sans text-[14px] text-olive hover:opacity-75 transition-opacity"
+        href={`/projects/${featured.slug}`}
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-8 items-end no-underline"
       >
-        {t('viewAll')}
-        <ArrowUpRight className="w-3.5 h-3.5" />
+        <ImageSlot
+          src={featured.bannerImage}
+          alt={featured.title}
+          className="w-full aspect-[16/10]"
+          sizes="(min-width: 768px) 600px, 100vw"
+        />
+        <div className="flex flex-col gap-3">
+          <span className="text-mut text-[15px]">{t('featured')}</span>
+          <h3 className="text-[clamp(28px,3vw,38px)] leading-[1.08] tracking-[-0.02em] font-bold">
+            {featured.title}
+          </h3>
+          <p className="text-mut">{featured.summary}</p>
+          {featured.techStack.length > 0 && (
+            <p className="text-[15px]">{featured.techStack.join(', ')}</p>
+          )}
+        </div>
       </Link>
+      {rest.length > 0 && (
+        <div>
+          {rest.map((project) => (
+            <RowLink key={project.id} href={`/projects/${project.slug}`}>
+              <strong className="flex-[1_1_220px] text-[20px] group-hover:underline decoration-acc decoration-2">
+                {project.title}
+              </strong>
+              <span className="text-mut flex-[2_1_300px]">{project.summary}</span>
+            </RowLink>
+          ))}
+          <RowsEnd />
+        </div>
+      )}
     </section>
   );
 }

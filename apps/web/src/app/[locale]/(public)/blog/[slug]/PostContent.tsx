@@ -87,7 +87,7 @@ function buildComponents(setLightbox: SetLightbox): Components {
       const item = extractFigureData(node);
       return (
         <figure
-          className="my-8 text-center"
+          className="my-2 flex flex-col gap-2"
           style={{ cursor: item ? 'zoom-in' : undefined }}
           onClick={() => item && setLightbox(item)}
         >
@@ -97,49 +97,41 @@ function buildComponents(setLightbox: SetLightbox): Components {
     },
 
     figcaption: ({ children }: React.ComponentPropsWithoutRef<'figcaption'>) => (
-      <figcaption className="mt-2 text-center font-sans text-[13px] text-foreground/50">
-        {children}
-      </figcaption>
+      <figcaption className="text-[15px] text-mut">{children}</figcaption>
     ),
 
     h1: ({ children, style }: React.ComponentPropsWithoutRef<'h1'>) => (
-      <h1
-        className="font-spectral font-bold text-[28px] text-foreground mt-10 mb-4 leading-tight"
-        style={style}
-      >
+      <h1 className="mt-6 text-[32px] leading-[1.15] tracking-[-0.02em] font-bold" style={style}>
         {children}
       </h1>
     ),
 
     h2: ({ children, style }: React.ComponentPropsWithoutRef<'h2'>) => (
-      <h2
-        className="font-spectral font-bold text-[22px] text-foreground mt-8 mb-3 leading-snug"
-        style={style}
-      >
+      <h2 className="mt-4 text-[28px] leading-[1.2] tracking-[-0.015em] font-bold" style={style}>
         {children}
       </h2>
     ),
 
     h3: ({ children, style }: React.ComponentPropsWithoutRef<'h3'>) => (
-      <h3 className="font-spectral font-bold text-[18px] text-foreground mt-6 mb-2" style={style}>
+      <h3 className="mt-2 text-[22px] leading-[1.25] font-bold" style={style}>
         {children}
       </h3>
     ),
 
     p: ({ children, style }: React.ComponentPropsWithoutRef<'p'>) => (
-      <p className="font-spectral text-[16px] text-foreground/85 leading-[1.85] mb-5" style={style}>
+      <p className="text-[19px] leading-[1.65] text-ink" style={style}>
         {children}
       </p>
     ),
 
     ul: ({ children }: React.ComponentPropsWithoutRef<'ul'>) => (
-      <ul className="list-disc list-outside pl-6 mb-5 space-y-1.5 font-spectral text-[16px] text-foreground/85 leading-[1.75]">
+      <ul className="list-disc list-outside pl-6 space-y-1.5 text-[19px] leading-[1.65] text-ink marker:text-ink">
         {children}
       </ul>
     ),
 
     ol: ({ children }: React.ComponentPropsWithoutRef<'ol'>) => (
-      <ol className="list-decimal list-outside pl-6 mb-5 space-y-1.5 font-spectral text-[16px] text-foreground/85 leading-[1.75]">
+      <ol className="list-decimal list-outside pl-6 space-y-1.5 text-[19px] leading-[1.65] text-ink marker:text-ink">
         {children}
       </ol>
     ),
@@ -147,9 +139,7 @@ function buildComponents(setLightbox: SetLightbox): Components {
     li: ({ children }: React.ComponentPropsWithoutRef<'li'>) => <li>{children}</li>,
 
     blockquote: ({ children }: React.ComponentPropsWithoutRef<'blockquote'>) => (
-      <blockquote className="border-l-4 border-brand/40 pl-5 my-6 text-foreground/65 italic">
-        {children}
-      </blockquote>
+      <blockquote className="border-l-2 border-acc pl-5 text-mut">{children}</blockquote>
     ),
 
     code: ({ children, className }: React.ComponentPropsWithoutRef<'code'>) => {
@@ -157,12 +147,7 @@ function buildComponents(setLightbox: SetLightbox): Components {
         return <CodeBlock className={className}>{children}</CodeBlock>;
       }
       return (
-        <code
-          className="rounded px-1.5 py-0.5 font-mono text-[14px]"
-          style={{ background: '#2d2d2d', color: '#ce9178' }}
-        >
-          {children}
-        </code>
+        <code className="bg-tint px-1.5 py-0.5 font-mono text-[0.9em] text-ink">{children}</code>
       );
     },
 
@@ -175,7 +160,7 @@ function buildComponents(setLightbox: SetLightbox): Components {
           href={safe}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-olive underline underline-offset-2 hover:opacity-75 transition-opacity"
+          className="underline underline-offset-2 hover:text-acc-ink"
         >
           {children}
         </a>
@@ -183,14 +168,14 @@ function buildComponents(setLightbox: SetLightbox): Components {
     },
 
     strong: ({ children }: React.ComponentPropsWithoutRef<'strong'>) => (
-      <strong className="font-bold text-foreground">{children}</strong>
+      <strong className="font-bold text-ink">{children}</strong>
     ),
 
     em: ({ children }: React.ComponentPropsWithoutRef<'em'>) => (
       <em className="italic">{children}</em>
     ),
 
-    hr: () => <hr className="border-brand/15 my-8" />,
+    hr: () => <hr className="my-2 border-hair" />,
 
     span: ({ children, style }: React.ComponentPropsWithoutRef<'span'>) => (
       <span style={style}>{children}</span>
@@ -199,16 +184,10 @@ function buildComponents(setLightbox: SetLightbox): Components {
     img: ({ src, alt }: React.ComponentPropsWithoutRef<'img'>) =>
       typeof src === 'string' ? (
         <span
-          className="block my-6 cursor-zoom-in"
+          className="block my-2 cursor-zoom-in"
           onClick={() => setLightbox({ src, alt: alt ?? '', caption: '' })}
         >
-          <NextImage
-            src={src}
-            alt={alt ?? ''}
-            width={800}
-            height={450}
-            className="rounded-xl border border-brand/15 w-full h-auto"
-          />
+          <NextImage src={src} alt={alt ?? ''} width={800} height={450} className="w-full h-auto" />
         </span>
       ) : null,
   };
@@ -222,7 +201,7 @@ export function PostContent({ content }: { content: string }) {
 
   return (
     <>
-      <div className="prose-content font-spectral text-[16px] text-foreground/85 leading-[1.85]">
+      <div className="prose-content flex flex-col gap-[26px] text-[19px] leading-[1.65] text-ink [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-hair [&_td]:p-2.5 [&_th]:border [&_th]:border-hair [&_th]:p-2.5 [&_th]:text-left">
         <ReactMarkdown rehypePlugins={[rehypeRaw]} components={components}>
           {renderedContent}
         </ReactMarkdown>

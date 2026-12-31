@@ -1,32 +1,36 @@
 {
   "nav": {
-    "home": "Home",
     "projects": "Projetos",
     "blog": "Blog",
-    "openMenu": "Abrir menu",
-    "closeMenu": "Fechar menu"
-  },
-  "sidebar": {
-    "about": "Sobre mim",
+    "closeMenu": "Fechar",
     "career": "Carreira",
-    "latestProjects": "Últimos projetos",
-    "latestPosts": "Últimos posts"
+    "apps": "Apps",
+    "contact": "Contato",
+    "menu": "Menu",
+    "switchLocale": "Mudar idioma para inglês"
   },
   "footer": {
-    "copyright": "© {year} Mário Mesquita."
+    "made": "Feito por mim."
+  },
+  "hero": {
+    "contact": "Fale comigo",
+    "roleAt": "{position} na {company}"
   },
   "career": {
-    "heading": "Carreira",
-    "present": "presente"
+    "pageHeading": "Carreira",
+    "subtitle": "Onde trabalhei e o que fiz em cada lugar.",
+    "range": "{start} a {end}",
+    "rangeCurrent": "{start} até hoje",
+    "viewAll": "Carreira completa",
+    "empty": "Nenhuma experiência cadastrada ainda.",
+    "metaTitle": "Carreira"
   },
   "projects": {
-    "heading": "Últimos Projetos",
+    "featured": "Em destaque",
     "empty": "Nenhum projeto publicado ainda.",
     "viewAll": "Todos os projetos",
     "pageHeading": "Projetos",
-    "backHome": "Início",
-    "count_one": "{count} projeto publicado",
-    "count_other": "{count} projetos publicados",
+    "count": "{count, plural, one {# projeto publicado} other {# projetos publicados}}",
     "searchPlaceholder": "Buscar projetos...",
     "techFilter": "Tecnologias",
     "sortNewest": "Mais recentes",
@@ -40,13 +44,10 @@
     "aboutProject": "Sobre o projeto"
   },
   "posts": {
-    "heading": "Últimos posts",
     "empty": "Nenhum post publicado ainda.",
     "viewAll": "Todos os posts",
     "pageHeading": "Blog",
-    "backHome": "Início",
-    "count_one": "{count} post publicado",
-    "count_other": "{count} posts publicados",
+    "count": "{count, plural, one {# post publicado} other {# posts publicados}}",
     "searchPlaceholder": "Buscar posts...",
     "categoryFilter": "Categorias",
     "techFilter": "Tecnologias",
@@ -56,7 +57,33 @@
     "noResults": "Nenhum post encontrado.",
     "clearFilters": "Limpar filtros",
     "backToList": "Todos os posts",
-    "stackLabel": "Stack"
+    "stackLabel": "Stack",
+    "readingTime": "{count, plural, one {# min de leitura} other {# min de leitura}}"
+  },
+  "apps": {
+    "pageHeading": "Apps",
+    "subtitle": "Apps que construí e mantenho.",
+    "metaTitle": "Apps",
+    "backToList": "Todos os apps",
+    "about": "Sobre o app",
+    "features": "Funcionalidades",
+    "changelog": "Novidades por versão",
+    "download": "Baixar",
+    "downloadFor": "Baixar para {platform}",
+    "downloadSoon": "Download em breve.",
+    "details": "Ver detalhes",
+    "version": "Versão",
+    "size": "Tamanho",
+    "platform": "Plataforma",
+    "requirements": "Requisitos",
+    "price": "Preço",
+    "free": "Gratuito",
+    "freeInline": "gratuito",
+    "sourceCode": "Código no GitHub",
+    "relatedPost": "Post: como construí o app",
+    "listMeta": "{platform}, {price}, versão {version}",
+    "buildingNow": "Construindo agora",
+    "galleryOpen": "Abrir screenshot {index}"
   },
   "relatedProjects": "Projetos relacionados",
   "relatedPosts": "Posts relacionados",
@@ -74,11 +101,18 @@
   },
   "likeButton": {
     "liked": "Post curtido",
-    "notLiked": "Curtir post"
+    "notLiked": "Curtir post",
+    "label": "Curtir ({count})"
   },
-  "backToTop": "Voltar ao topo",
+  "codeBlock": {
+    "copy": "Copiar",
+    "copied": "Copiado!"
+  },
   "notTranslated": "Este conteúdo ainda não está disponível em português.",
   "languageSwitcher": {
     "label": "Idioma"
+  },
+  "contact": {
+    "heading": "Vamos conversar."
   }
 }

@@ -1,14 +1,11 @@
-import { format } from 'date-fns';
-import { enUS, ptBR } from 'date-fns/locale';
-import { ChevronLeft } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
-import { Navbar } from '@/components/layout/Navbar';
+import { BackLink } from '@/components/site/BackLink';
 import { LikeButton } from '@/components/ui/LikeButton';
 import { NotTranslatedBanner } from '@/components/ui/NotTranslatedBanner';
-import { TechBadge } from '@/components/ui/TechBadge';
-import { Link } from '@/i18n/navigation';
+import { formatLongDate } from '@/lib/format';
+import { readingMinutes } from '@/lib/reading-time';
 import { getPostDetail } from '@/server/post';
 import { getPublishedProjects } from '@/server/project';
 
@@ -32,99 +29,49 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
 
   const relatedProjects = allProjects.filter((p) => post.relatedProjectIds.includes(p.id));
 
-  const dateFnsLocale = locale === 'pt' ? ptBR : enUS;
-  const datePattern = locale === 'pt' ? "dd 'de' MMMM 'de' yyyy" : 'MMMM dd, yyyy';
-
-  const formattedDate = post.publishDate
-    ? format(new Date(post.publishDate), datePattern, { locale: dateFnsLocale })
-    : null;
+  const metaParts = [
+    post.publishDate ? formatLongDate(post.publishDate, locale === 'pt' ? 'pt' : 'en') : null,
+    post.tags[0] ?? null,
+    t('readingTime', { count: readingMinutes(post.content) }),
+  ].filter((part): part is string => Boolean(part));
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="sticky top-0 z-50 lg:hidden">
-        <Navbar />
-      </div>
+    <>
+      {post.translated === false && <NotTranslatedBanner />}
+      <BackLink href="/blog">{t('backToList')}</BackLink>
 
-      <div className="mx-auto max-w-[728px] px-5 md:px-6 pb-20">
-        <div className="hidden lg:block">
-          <Navbar />
-        </div>
+      <article className="site-wrap pt-7">
+        <div className="mx-auto flex max-w-[720px] flex-col gap-[26px]">
+          <header className="flex flex-col gap-4">
+            <p className="text-[15px] text-mut">{metaParts.join(', ')}</p>
+            <h1 className="text-[clamp(36px,4.6vw,56px)] leading-[1.04] tracking-[-0.03em] font-bold text-balance">
+              {post.title}
+            </h1>
+            <p className="text-[22px] leading-[1.45] text-mut">{post.summary}</p>
+          </header>
 
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-1 font-sans text-[13px] text-foreground/50 hover:text-olive transition-colors mb-8 pt-6 lg:pt-0"
-        >
-          <ChevronLeft className="w-3.5 h-3.5" />
-          {t('backToList')}
-        </Link>
+          {post.bannerImage && <ClickableBannerImage src={post.bannerImage} alt={post.title} />}
 
-        {post.translated === false && <NotTranslatedBanner />}
-
-        {/* Banner */}
-        {post.bannerImage && (
-          <div className="mb-10 overflow-hidden rounded-2xl border border-brand/15">
-            <ClickableBannerImage src={post.bannerImage} alt={post.title} />
-          </div>
-        )}
-
-        {/* Header */}
-        <header className="mb-10 pb-6 border-b border-brand/10">
-          {formattedDate && (
-            <p className="font-sans text-[12px] uppercase tracking-[0.14em] text-foreground/40 mb-3">
-              {formattedDate}
-            </p>
-          )}
-          <h1 className="font-spectral font-bold text-[26px] md:text-[34px] text-foreground leading-tight mb-3">
-            {post.title}
-          </h1>
-          <p className="font-spectral text-[17px] text-foreground/65 leading-[1.7] mb-6">
-            {post.summary}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-4 mb-6">
-            {post.tags.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {post.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="inline-flex items-center h-7 px-3 rounded-full bg-brand/10 font-sans text-[12px] text-brand/80"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <LikeButton
-            slug={post.slug}
-            initialLikesCount={post.likesCount}
-            initialLiked={post.viewer.liked}
-          />
-        </header>
-
-        {/* Tech stack */}
-        {post.techStack.length > 0 && (
-          <div className="mb-10">
-            <p className="font-sans text-[11px] uppercase tracking-[0.14em] text-foreground/40 mb-3">
-              {t('stackLabel')}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {post.techStack.map((tech) => (
-                <TechBadge key={tech} label={tech} />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Content */}
-        <section className="mb-10">
           <PostContent content={post.content} />
-        </section>
 
-        {/* Related projects */}
-        {relatedProjects.length > 0 && <RelatedProjects projects={relatedProjects} />}
-      </div>
-    </div>
+          <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-[22px]">
+            {post.techStack.length > 0 ? (
+              <p className="text-[15px]">
+                <span className="text-mut">{t('stackLabel')}:</span> {post.techStack.join(', ')}
+              </p>
+            ) : (
+              <span />
+            )}
+            <LikeButton
+              slug={post.slug}
+              initialLikesCount={post.likesCount}
+              initialLiked={post.viewer.liked}
+            />
+          </footer>
+        </div>
+      </article>
+
+      {relatedProjects.length > 0 && <RelatedProjects projects={relatedProjects} />}
+    </>
   );
 }

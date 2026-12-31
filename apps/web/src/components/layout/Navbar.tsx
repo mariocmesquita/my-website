@@ -1,30 +1,40 @@
 'use client';
 
-import { Menu, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 
 import { LanguageSwitcher } from './LanguageSwitcher';
 
+const BRAND = 'mário mesquita';
+
 const NAV_ITEMS = [
-  { labelKey: 'home' as const, href: '/' },
-  { labelKey: 'projects' as const, href: '/projects' },
-  { labelKey: 'blog' as const, href: '/blog' },
-];
+  { labelKey: 'career', href: '/career' },
+  { labelKey: 'projects', href: '/projects' },
+  { labelKey: 'apps', href: '/apps' },
+  { labelKey: 'blog', href: '/blog' },
+] as const;
+
+const BRAND_CLASS = 'font-oxanium font-semibold text-[21px] tracking-[.01em] no-underline';
+const ACTIVE_CLASS = 'underline decoration-acc decoration-[3px] underline-offset-8 font-medium';
 
 export function Navbar() {
   const t = useTranslations('nav');
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const navRef = useRef<HTMLDivElement>(null);
+  const [lastPathname, setLastPathname] = useState(pathname);
+  const navRef = useRef<HTMLElement>(null);
+
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setMenuOpen(false);
+  }
 
   useEffect(() => {
     if (!menuOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setMenuOpen(false);
     };
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenuOpen(false);
@@ -37,53 +47,69 @@ export function Navbar() {
     };
   }, [menuOpen]);
 
-  const handleLinkClick = () => setMenuOpen(false);
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  const items = NAV_ITEMS.map((item) => ({ ...item, active: isActive(item.href) }));
 
   return (
-    <nav ref={navRef} className="lg:mt-5 lg:mb-10 relative">
-      <div className="flex items-center bg-brand h-11 px-4 lg:px-6 lg:rounded-xl font-sans w-full">
-        {/* Mobile: hamburger toggle */}
-        <button
-          onClick={() => setMenuOpen(!menuOpen)}
-          className="lg:hidden text-brand-foreground p-1 -ml-1 cursor-pointer"
-          aria-label={menuOpen ? t('closeMenu') : t('openMenu')}
-          aria-expanded={menuOpen}
+    <nav ref={navRef} className="site-wrap w-full py-[14px] md:py-[22px]">
+      <div className="flex items-center justify-between md:flex-wrap md:justify-start md:gap-x-[30px] md:gap-y-2">
+        <Link href="/" className={BRAND_CLASS}>
+          {BRAND}
+        </Link>
+
+        <span className="hidden md:block md:flex-1" />
+
+        {items.map(({ labelKey, href, active }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? 'page' : undefined}
+            className={`hidden md:inline-block py-[10px] text-[16px] ${active ? ACTIVE_CLASS : 'no-underline'}`}
+          >
+            {t(labelKey)}
+          </Link>
+        ))}
+        <Link
+          href={{ pathname: '/', hash: 'contact' }}
+          className="hidden md:inline-block py-[10px] text-[16px] no-underline"
         >
-          {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-
-        {/* Desktop: inline nav links */}
-        <div className="hidden lg:flex items-center gap-6">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-[14px] text-brand-foreground hover:opacity-75 transition-opacity"
-            >
-              {t(item.labelKey)}
-            </Link>
-          ))}
-        </div>
-
-        {/* Language switcher */}
-        <div className="ml-auto">
+          {t('contact')}
+        </Link>
+        <div className="hidden md:block">
           <LanguageSwitcher />
         </div>
+
+        <button
+          type="button"
+          className="btn md:hidden min-h-[44px] px-[14px] cursor-pointer"
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          {menuOpen ? t('closeMenu') : t('menu')}
+        </button>
       </div>
 
-      {/* Mobile: dropdown menu */}
       {menuOpen && (
-        <div className="absolute top-full left-0 right-0 lg:hidden bg-brand px-4 pb-3 shadow-lg z-50">
-          {NAV_ITEMS.map((item) => (
+        <div id="mobile-menu" className="md:hidden flex flex-col pt-2 pb-2">
+          {items.map(({ labelKey, href, active }) => (
             <Link
-              key={item.href}
-              href={item.href}
-              onClick={handleLinkClick}
-              className="block py-2.5 text-[14px] text-brand-foreground hover:opacity-75 transition-opacity font-sans border-t border-brand-foreground/10 first:border-t-0"
+              key={href}
+              href={href}
+              aria-current={active ? 'page' : undefined}
+              className={`flex items-center min-h-[44px] text-[16px] ${active ? ACTIVE_CLASS : 'no-underline'}`}
             >
-              {t(item.labelKey)}
+              {t(labelKey)}
             </Link>
           ))}
+          <Link
+            href={{ pathname: '/', hash: 'contact' }}
+            className="flex items-center min-h-[44px] text-[16px] no-underline"
+          >
+            {t('contact')}
+          </Link>
+          <LanguageSwitcher />
         </div>
       )}
     </nav>

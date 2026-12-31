@@ -36,10 +36,13 @@ export function FilterPopover({
   return (
     <Popover onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
-        <button className="inline-flex items-center gap-2 h-10 px-4 bg-brand/5 border border-brand/20 rounded-xl font-sans text-[14px] text-foreground/70 hover:bg-brand/10 hover:border-brand/40 transition-colors whitespace-nowrap">
+        <button
+          type="button"
+          className="field gap-2 text-ink cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
           {count > 0 ? (
             <>
-              <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-brand text-brand-foreground text-[10px] font-bold">
+              <span className="inline-flex items-center justify-center min-w-5 h-5 px-1 bg-ink text-paper text-[12px] font-bold">
                 {count}
               </span>
               {label}
@@ -47,47 +50,52 @@ export function FilterPopover({
           ) : (
             label
           )}
-          <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+          <ChevronDown className="w-4 h-4" aria-hidden="true" />
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-56 p-0" align="start">
-        <div className="p-2 border-b border-brand/10">
+      <PopoverContent
+        className="w-56 p-0 rounded-none border border-ink bg-surf text-ink font-satoshi shadow-none"
+        align="start"
+      >
+        <div className="p-2 border-b border-hair">
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-foreground/40 pointer-events-none" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-mut pointer-events-none" />
             <input
               ref={searchRef}
               type="text"
               placeholder={t('placeholder')}
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full h-8 pl-8 pr-3 bg-brand/5 rounded-lg font-sans text-[13px] text-foreground placeholder:text-foreground/40 focus:outline-none"
+              className="w-full h-9 pl-8 pr-3 bg-paper border border-hair text-[15px] text-ink placeholder:text-mut focus-visible:outline-2 focus-visible:outline-ink"
             />
           </div>
         </div>
         <div className="max-h-52 overflow-y-auto py-1">
           {options.length === 0 ? (
-            <p className="px-3 py-2 text-[13px] text-foreground/40 font-sans">{t('noOptions')}</p>
+            <p className="px-3 py-2 text-[15px] text-mut">{t('noOptions')}</p>
           ) : (
             options.map((opt) => {
               const active = selected.includes(opt);
               return (
                 <button
                   key={opt}
+                  type="button"
                   onClick={() => onToggle(opt)}
-                  className="flex items-center justify-between w-full px-3 py-1.5 font-sans text-[13px] text-foreground hover:bg-brand/5 transition-colors"
+                  className={`flex items-center justify-between w-full px-3 py-2 text-[15px] text-ink cursor-pointer hover:bg-tint focus-visible:bg-tint focus-visible:outline-none ${active ? 'bg-tint' : ''}`}
                 >
                   <span>{opt}</span>
-                  {active && <Check className="w-3.5 h-3.5 text-brand" />}
+                  {active && <Check className="w-4 h-4 text-ink" aria-hidden="true" />}
                 </button>
               );
             })
           )}
         </div>
         {selected.length > 0 && (
-          <div className="border-t border-brand/10 p-2">
+          <div className="border-t border-hair p-2">
             <button
+              type="button"
               onClick={onClear}
-              className="w-full text-center font-sans text-[12px] text-foreground/50 hover:text-foreground/80 transition-colors py-0.5"
+              className="w-full text-center text-[15px] text-mut underline cursor-pointer hover:text-ink py-0.5"
             >
               {t('clearSelection')}
             </button>

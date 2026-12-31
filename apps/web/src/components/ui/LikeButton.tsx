@@ -1,6 +1,5 @@
 'use client';
 
-import { Heart } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -34,23 +33,20 @@ export function LikeButton({ slug, initialLikesCount, initialLiked }: LikeButton
 
   return (
     <button
+      type="button"
       onClick={handleLike}
       disabled={liked || isLoading}
+      aria-pressed={liked}
       aria-label={liked ? t('liked') : t('notLiked')}
       className={[
-        'inline-flex items-center gap-1 h-7 px-2 rounded-full border font-sans text-[13px] transition-all',
-        liked
-          ? 'bg-brand/10 border-brand/30 text-brand cursor-default'
-          : 'border-brand/20 text-foreground/60 hover:bg-brand/5 hover:border-brand/30 hover:text-brand cursor-pointer',
+        'btn cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+        liked ? '!bg-ink !text-paper cursor-default' : '',
         isLoading ? 'opacity-60' : '',
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      <Heart
-        className={['w-4 h-4 transition-all', liked ? 'fill-brand text-brand' : ''].join(' ')}
-      />
-      <span>{likesCount}</span>
+      {t('label', { count: likesCount })}
     </button>
   );
 }

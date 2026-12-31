@@ -1,32 +1,36 @@
 {
   "nav": {
-    "home": "Home",
     "projects": "Projects",
     "blog": "Blog",
-    "openMenu": "Open menu",
-    "closeMenu": "Close menu"
-  },
-  "sidebar": {
-    "about": "About me",
+    "closeMenu": "Close",
     "career": "Career",
-    "latestProjects": "Latest projects",
-    "latestPosts": "Latest posts"
+    "apps": "Apps",
+    "contact": "Contact",
+    "menu": "Menu",
+    "switchLocale": "Switch language to Portuguese"
   },
   "footer": {
-    "copyright": "© {year} Mário Mesquita."
+    "made": "Made by me."
+  },
+  "hero": {
+    "contact": "Get in touch",
+    "roleAt": "{position} at {company}"
   },
   "career": {
-    "heading": "Career",
-    "present": "present"
+    "pageHeading": "Career",
+    "subtitle": "Where I've worked and what I did at each place.",
+    "range": "{start} to {end}",
+    "rangeCurrent": "{start} to present",
+    "viewAll": "Full career",
+    "empty": "No experience added yet.",
+    "metaTitle": "Career"
   },
   "projects": {
-    "heading": "Latest Projects",
+    "featured": "Featured",
     "empty": "No published projects yet.",
     "viewAll": "All projects",
     "pageHeading": "Projects",
-    "backHome": "Home",
-    "count_one": "{count} published project",
-    "count_other": "{count} published projects",
+    "count": "{count, plural, one {# published project} other {# published projects}}",
     "searchPlaceholder": "Search projects...",
     "techFilter": "Technologies",
     "sortNewest": "Newest",
@@ -40,13 +44,10 @@
     "aboutProject": "About the project"
   },
   "posts": {
-    "heading": "Latest posts",
     "empty": "No published posts yet.",
     "viewAll": "All posts",
     "pageHeading": "Blog",
-    "backHome": "Home",
-    "count_one": "{count} published post",
-    "count_other": "{count} published posts",
+    "count": "{count, plural, one {# published post} other {# published posts}}",
     "searchPlaceholder": "Search posts...",
     "categoryFilter": "Categories",
     "techFilter": "Technologies",
@@ -56,7 +57,33 @@
     "noResults": "No posts found.",
     "clearFilters": "Clear filters",
     "backToList": "All posts",
-    "stackLabel": "Stack"
+    "stackLabel": "Stack",
+    "readingTime": "{count, plural, one {# min read} other {# min read}}"
+  },
+  "apps": {
+    "pageHeading": "Apps",
+    "subtitle": "Apps I've built and maintain.",
+    "metaTitle": "Apps",
+    "backToList": "All apps",
+    "about": "About the app",
+    "features": "Features",
+    "changelog": "What's new by version",
+    "download": "Download",
+    "downloadFor": "Download for {platform}",
+    "downloadSoon": "Download coming soon.",
+    "details": "View details",
+    "version": "Version",
+    "size": "Size",
+    "platform": "Platform",
+    "requirements": "Requirements",
+    "price": "Price",
+    "free": "Free",
+    "freeInline": "free",
+    "sourceCode": "Code on GitHub",
+    "relatedPost": "Post: how I built the app",
+    "listMeta": "{platform}, {price}, version {version}",
+    "buildingNow": "Building now",
+    "galleryOpen": "Open screenshot {index}"
   },
   "relatedProjects": "Related projects",
   "relatedPosts": "Related posts",
@@ -74,11 +101,18 @@
   },
   "likeButton": {
     "liked": "Post liked",
-    "notLiked": "Like post"
+    "notLiked": "Like post",
+    "label": "Like ({count})"
   },
-  "backToTop": "Back to top",
+  "codeBlock": {
+    "copy": "Copy",
+    "copied": "Copied!"
+  },
   "notTranslated": "This content has not been translated to English yet.",
   "languageSwitcher": {
     "label": "Language"
+  },
+  "contact": {
+    "heading": "Let's talk."
   }
 }
