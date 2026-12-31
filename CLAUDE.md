@@ -54,20 +54,26 @@ Personal website monorepo (Turborepo + pnpm): `apps/api` (NestJS), `apps/web` (N
 ```
 src/
 ├── app/
-│   ├── [locale]/(public)/  # Public pages (landing, project detail, blog) — locale-prefixed
+│   ├── [locale]/(public)/  # Public pages — locale-prefixed; layout.tsx = Navbar + Footer inside `.site`
+│   │   ├── page.tsx        # Landing (hero, projects, career, posts, contact)
+│   │   ├── career/  apps/ (+ [slug])  projects/ (+ [slug])  blog/ (+ [slug])
 │   ├── admin/              # Protected admin (dashboard, career, projects, posts, profile)
 │   ├── auth/sign-in/
-│   ├── api/auth/session/   # iron-session POST/DELETE
+│   ├── fonts/              # Local Satoshi woff2 files
+│   ├── web-api/            # Next route handlers (auth/session iron-session POST/DELETE, post likes)
 │   └── providers.tsx       # QueryClientProvider + Toaster
 ├── components/
 │   ├── admin/              # LocaleToggle, OtherLocaleDialog, AdminBreadcrumb, AdminSidebar
+│   ├── art/                # Public SVG drawings (SceneArt, RocketArt, MushroomArt); geometry from pure functions in draw.ts
 │   ├── form/               # FormField, FormButton, FormError, FormTextarea, FormDatePicker, FormSwitch, MarkdownEditor
-│   ├── layout/             # Sidebar, Navbar, LanguageSwitcher
-│   ├── sections/           # AboutSection, CareerSection, ProjectsSection, PostsSection
-│   └── ui/                 # TechBadge, ProjectCard, NotTranslatedBanner, shadcn components
-├── hooks/                  # useZodForm, useProfile, useCareer, useProjects, usePosts, useLogs
+│   ├── layout/             # Navbar, Footer, LanguageSwitcher (no Sidebar)
+│   ├── sections/           # HeroSection, HeroAppCard, ProjectsSection, CareerSection, PostsSection, ContactSection
+│   ├── site/               # Public primitives: PageHead, SectionHead, RowLink, BackLink, ImageSlot
+│   └── ui/                 # LikeButton, FilterPopover, Lightbox, ScreenshotDialog, NotTranslatedBanner, shadcn components
+├── hooks/                  # useZodForm, useProfile, useCareer, useProjects, usePosts, useLogs, useFilterParams
 ├── http/                   # Pure client fetch functions (auth, profile, career, project, post, log)
 ├── i18n/                   # next-intl config: routing.ts, navigation.ts, request.ts
+├── lib/                    # apps.ts (fixed app data, no backend), format.ts (date formatting), reading-time.ts, tiptap-extensions.ts
 ├── server/                 # Server-side fetch + DAL (session, profile, career, project, post)
 └── proxy.ts                # Locale detection + route protection (Node.js runtime)
 ```
@@ -114,7 +120,17 @@ src/
 
 ## Design Tokens (globals.css)
 
-`--brand: #4a3428` · `--brand-foreground: #f3e9dc` · `--olive: #6c7a4e` · `--background: #f3e9dc` · `--foreground: #2b1e17` · Font: Spectral 400/700 → `font-spectral`
+**Legacy (admin/auth only)**: `--brand: #4a3428` · `--brand-foreground: #f3e9dc` · `--olive: #6c7a4e` · `--background: #f3e9dc` · `--foreground: #2b1e17` · Font: Spectral 400/700 → `font-spectral`
+
+**Public site** (scoped by `.site`, set in `(public)/layout.tsx`):
+
+- Tokens: `--site-paper #ECEFEA` · `--site-surf #F2F4F0` · `--site-ink #191C1A` · `--site-mut #525852` · `--site-hair #B9BFB8` · `--site-tint #D6DBD4` · `--site-acc #E2A614` · `--site-acc-ink #7A5600`
+- Tailwind classes: `paper`, `surf`, `ink`, `mut`, `hair`, `tint`, `acc`, `acc-ink` (e.g. `bg-paper`, `text-mut`, `border-hair`)
+- Fonts: Satoshi (local, `app/fonts`, `font-satoshi`) for text; Oxanium (`font-oxanium`) for the wordmark, provisional substitute
+- Utilities: `site-wrap` (container), `btn`, `btn-acc`, `field`
+- Inside `.site`, links are underlined by default and borders without an explicit color use `hair`
+- Popovers/dialogs rendered in a portal live outside `.site` and need explicit classes (colors, fonts, borders)
+- Static images in `/public` must be `.png` or `.svg` only (the `proxy.ts` matcher excludes just those extensions)
 
 ---
 
