@@ -18,7 +18,7 @@ export function ClickableBannerImage({ src, alt }: ClickableBannerImageProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="relative block w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="above-grain block w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
         <FadeImage
           src={src}

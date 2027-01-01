@@ -36,9 +36,9 @@ export default async function AppPage({ params }: AppPageProps) {
 
   const facts: [string, string][] = [
     [t('version'), app.version],
-    [t('size'), app.size ?? '—'],
+    ...(app.size ? [[t('size'), app.size] as [string, string]] : []),
     [t('platform'), app.platform],
-    [t('requirements'), app.requirements ?? '—'],
+    ...(app.requirements ? [[t('requirements'), app.requirements] as [string, string]] : []),
     [t('price'), t('free')],
   ];
 
@@ -55,7 +55,7 @@ export default async function AppPage({ params }: AppPageProps) {
             <section className="flex flex-col gap-4">
               <h2 className={SUB_HEADING}>{t('about')}</h2>
               {about.map((paragraph, i) => (
-                <p key={i} className={`max-w-[38em] ${i > 0 ? 'text-mut' : ''}`}>
+                <p key={i} className="max-w-[38em]">
                   {paragraph}
                 </p>
               ))}

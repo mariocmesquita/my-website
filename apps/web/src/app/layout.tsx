@@ -42,7 +42,7 @@ const oxanium = Oxanium({
 
 export const metadata: Metadata = {
   title: 'Mário Mesquita',
-  description: 'Senior Software Engineer — TypeScript, Node.js, React.',
+  description: 'Senior Full Stack Engineer. TypeScript, Node.js, React.',
 };
 
 export default async function RootLayout({

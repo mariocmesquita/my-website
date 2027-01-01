@@ -95,6 +95,7 @@
     "previous": "Anterior",
     "next": "Próximo",
     "dot": "Screenshot {index}",
+    "alt": "Screenshot {index} de {title}",
     "loading": "Carregando imagem"
   },
   "filter": {

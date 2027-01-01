@@ -13,7 +13,7 @@ export function ImageSlot({ src, alt, className, sizes, fit = 'cover', priority 
   if (!src) return <div aria-hidden="true" className={`bg-tint ${className ?? ''}`} />;
 
   return (
-    <div className={`relative bg-tint ${className ?? ''}`}>
+    <div className={`above-grain bg-tint ${className ?? ''}`}>
       <FadeImage
         src={src}
         alt={alt}
