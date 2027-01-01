@@ -9,13 +9,13 @@ import { FormDatePicker } from '@/components/form/FormDatePicker';
 import { FormField } from '@/components/form/FormField';
 import { FormSwitch } from '@/components/form/FormSwitch';
 import { FormTextarea } from '@/components/form/FormTextarea';
+import { ScreenshotsField } from '@/components/form/ScreenshotsField';
 import { useZodForm } from '@/hooks/useZodForm';
 import { type PostAdmin } from '@/http/post';
-import { type CreateProjectInput, type ProjectAdmin } from '@/http/project';
+import { type CreateProjectInput, type ProjectAdmin, uploadProjectFile } from '@/http/project';
 
 import { BannerImageField } from './BannerImageField';
 import { RelatedPostsField } from './RelatedPostsField';
-import { ScreenshotsField } from './ScreenshotsField';
 import { TechStackField } from './TechStackField';
 
 interface ProjectsFormProps {
@@ -102,7 +102,11 @@ export function ProjectsForm({ project, posts, isSubmitting, onSubmit }: Project
 
         <BannerImageField name="bannerImage" label="Imagem de capa" />
 
-        <ScreenshotsField name="screenshots" label="Screenshots" />
+        <ScreenshotsField
+          name="screenshots"
+          label="Screenshots"
+          uploadFn={(token, file) => uploadProjectFile(token, file, 'screenshot')}
+        />
 
         <RelatedPostsField name="relatedPostIds" posts={posts} />
 

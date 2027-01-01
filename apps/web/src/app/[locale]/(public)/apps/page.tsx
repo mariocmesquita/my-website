@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { ImageSlot } from '@/components/site/ImageSlot';
 import { PageHead } from '@/components/site/PageHead';
 import { Link } from '@/i18n/navigation';
-import { getApps } from '@/lib/apps';
+import { getPublishedApps } from '@/server/app';
 
 interface AppsPageProps {
   params: Promise<{ locale: string }>;
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: AppsPageProps) {
 export default async function AppsPage({ params }: AppsPageProps) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'apps' });
-  const apps = getApps(locale);
+  const apps = await getPublishedApps(locale);
 
   return (
     <>
@@ -33,12 +33,12 @@ export default async function AppsPage({ params }: AppsPageProps) {
               <span className="text-[15px] text-mut">
                 {t('listMeta', {
                   platform: app.platform,
-                  price: app.price ?? t('freeInline'),
+                  price: t('freeInline'),
                   version: app.version,
                 })}
               </span>
               <h2>{app.name}</h2>
-              <p className="text-mut max-w-[30em]">{app.summary}</p>
+              <p className="text-mut max-w-[30em]">{app.tagline}</p>
               <div className="flex flex-wrap gap-x-[22px] gap-y-3 items-center">
                 {app.downloadUrl && (
                   <a className="btn btn-acc" href={app.downloadUrl}>

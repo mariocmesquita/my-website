@@ -4,9 +4,10 @@ import { getTranslations } from 'next-intl/server';
 import { BackLink } from '@/components/site/BackLink';
 import { ImageSlot } from '@/components/site/ImageSlot';
 import { RowsEnd } from '@/components/site/RowLink';
+import { NotTranslatedBanner } from '@/components/ui/NotTranslatedBanner';
 import { Link } from '@/i18n/navigation';
-import { getApp } from '@/lib/apps';
 import { formatShortDate } from '@/lib/format';
+import { getAppDetail } from '@/server/app';
 
 import { AppGallery } from './AppGallery';
 
@@ -19,37 +20,40 @@ const ROW = 'flex flex-wrap gap-x-7 gap-y-2 items-baseline py-[18px] border-t bo
 
 export async function generateMetadata({ params }: AppPageProps) {
   const { locale, slug } = await params;
-  const app = getApp(slug, locale);
+  const app = await getAppDetail(slug, locale);
   return { title: app?.name };
 }
 
 export default async function AppPage({ params }: AppPageProps) {
   const { locale, slug } = await params;
-  const app = getApp(slug, locale);
+  const app = await getAppDetail(slug, locale);
   if (!app) notFound();
 
   const t = await getTranslations({ locale, namespace: 'apps' });
   const dateLocale = locale === 'pt' ? 'pt' : 'en';
+  const about = app.description.split(/\n\s*\n/).filter((p) => p.trim());
 
   const facts: [string, string][] = [
     [t('version'), app.version],
-    [t('size'), app.size],
+    [t('size'), app.size ?? '—'],
     [t('platform'), app.platform],
-    [t('requirements'), app.requirements],
-    [t('price'), app.price ?? t('free')],
+    [t('requirements'), app.requirements ?? '—'],
+    [t('price'), t('free')],
   ];
 
   return (
     <>
+      {app.translated === false && <NotTranslatedBanner />}
+
       <BackLink href="/apps">{t('backToList')}</BackLink>
       <div className="site-wrap flex flex-wrap gap-x-12 gap-y-10 items-start pt-7 pb-24">
         <div className="flex-[999_1_560px] min-w-0 flex flex-col gap-[52px]">
           <AppGallery images={app.screenshots} name={app.name} />
 
-          {app.about.length > 0 && (
+          {about.length > 0 && (
             <section className="flex flex-col gap-4">
               <h2 className={SUB_HEADING}>{t('about')}</h2>
-              {app.about.map((paragraph, i) => (
+              {about.map((paragraph, i) => (
                 <p key={i} className={`max-w-[38em] ${i > 0 ? 'text-mut' : ''}`}>
                   {paragraph}
                 </p>
@@ -81,7 +85,13 @@ export default async function AppPage({ params }: AppPageProps) {
                     <span className="w-[190px] whitespace-nowrap text-[15px] text-mut">
                       v{entry.version}, {formatShortDate(entry.date, dateLocale)}
                     </span>
-                    <span className="flex-[1_1_280px]">{entry.notes}</span>
+                    <span className="flex-[1_1_280px]">
+                      {entry.items.map((item, i) => (
+                        <span key={i} className="block">
+                          {item}
+                        </span>
+                      ))}
+                    </span>
                   </div>
                 ))}
                 <RowsEnd />
