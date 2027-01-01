@@ -14,6 +14,7 @@ import { type AppAdmin, type CreateAppInput, uploadAppFile } from '@/http/app';
 
 import { AppIconField } from './AppIconField';
 import { ChangelogField } from './ChangelogField';
+import { DownloadsField } from './DownloadsField';
 import { FeaturesField } from './FeaturesField';
 
 interface AppsFormProps {
@@ -32,7 +33,7 @@ function toFormValues(app?: AppAdmin): CreateAppInput {
     version: app?.version ?? '',
     size: app?.size ?? '',
     requirements: app?.requirements ?? '',
-    downloadUrl: app?.downloadUrl ?? '',
+    downloads: app?.downloads ?? [],
     githubUrl: app?.githubUrl ?? '',
     relatedPostSlug: app?.relatedPostSlug ?? '',
     icon: app?.icon ?? null,
@@ -89,13 +90,6 @@ export function AppsForm({ app, isSubmitting, onSubmit }: AppsFormProps) {
         />
 
         <FormField
-          name="downloadUrl"
-          label="Link de download"
-          placeholder="https://exemplo.com/app.apk"
-          type="url"
-        />
-
-        <FormField
           name="githubUrl"
           label="Link do GitHub"
           placeholder="https://github.com/usuario/repositorio"
@@ -124,6 +118,8 @@ export function AppsForm({ app, isSubmitting, onSubmit }: AppsFormProps) {
           label="Screenshots"
           uploadFn={(token, file) => uploadAppFile(token, file, 'screenshot')}
         />
+
+        <DownloadsField name="downloads" label="Downloads" />
 
         <FeaturesField name="features" label="Features" />
 

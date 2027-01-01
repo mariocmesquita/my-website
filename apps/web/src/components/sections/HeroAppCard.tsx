@@ -1,6 +1,7 @@
 import { type AppListItem } from '@my-website/schemas/app';
 import { getTranslations } from 'next-intl/server';
 
+import { DownloadButton } from '@/components/site/DownloadButton';
 import { ImageSlot } from '@/components/site/ImageSlot';
 import { Link } from '@/i18n/navigation';
 
@@ -26,11 +27,7 @@ export async function HeroAppCard({ app }: HeroAppCardProps) {
         <p className="text-mut mt-1.5">{app.tagline}</p>
       </div>
       <div className="flex flex-wrap gap-x-[22px] gap-y-3 items-center">
-        {app.downloadUrl && (
-          <a href={app.downloadUrl} className="btn btn-acc">
-            {t('download')}
-          </a>
-        )}
+        <DownloadButton downloads={app.downloads} variant="button" />
         <Link href={`/apps/${app.slug}`}>{t('details')}</Link>
       </div>
     </div>

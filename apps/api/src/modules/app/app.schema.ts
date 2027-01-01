@@ -7,6 +7,7 @@ export {
   CreateAppSchema,
   UpdateAppSchema,
   UpsertAppTranslationSchema,
+  type AppDownload,
   type AppFeature,
   type AppListItem,
   type AppDetail,
@@ -25,7 +26,7 @@ export type AppListRow = {
   platform: string;
   version: string;
   icon: string | null;
-  downloadUrl: string | null;
+  downloads: Prisma.JsonValue;
   screenshots: Prisma.JsonValue;
   featured: boolean;
   translated: boolean;

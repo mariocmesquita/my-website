@@ -21,6 +21,16 @@ const CreateAppFeatureSchema = z.object({
   description: z.string().trim(),
 });
 
+export const AppDownloadSchema = z.object({
+  os: z.enum(["macos", "windows", "linux"]),
+  url: z.url({ protocol: /^https?$/, error: "Link de download inválido." }),
+  label: z
+    .string()
+    .trim()
+    .max(40, "Rótulo deve ter no máximo 40 caracteres.")
+    .default(""),
+});
+
 export const AppListItemSchema = z.object({
   id: z.uuid(),
   slug: z.string(),
@@ -29,7 +39,7 @@ export const AppListItemSchema = z.object({
   platform: z.string(),
   version: z.string(),
   icon: z.string().nullable(),
-  downloadUrl: z.string().nullable(),
+  downloads: z.array(AppDownloadSchema).default([]),
   screenshots: z.array(z.string()),
   featured: z.boolean(),
   translated: z.boolean().optional(),
@@ -92,11 +102,13 @@ export const CreateAppSchema = z.object({
     .max(200, "Requisitos devem ter no máximo 200 caracteres.")
     .nullable()
     .optional(),
-  downloadUrl: z
-    .url({ protocol: /^https?$/, error: "Link de download inválido." })
-    .nullable()
-    .optional()
-    .or(z.literal("")),
+  downloads: z
+    .array(AppDownloadSchema)
+    .default([])
+    .refine(
+      (items) => new Set(items.map((d) => d.url)).size === items.length,
+      "Links de download devem ser únicos.",
+    ),
   githubUrl: z
     .url({ protocol: /^https?$/, error: "Link do GitHub inválido." })
     .nullable()
@@ -163,6 +175,8 @@ export const AppTranslationSchema = z.object({
 });
 
 export type ChangelogEntry = z.infer<typeof ChangelogEntrySchema>;
+export type AppDownload = z.infer<typeof AppDownloadSchema>;
+export type AppOs = AppDownload["os"];
 export type AppFeature = z.infer<typeof AppFeatureSchema>;
 export type AppListItem = z.infer<typeof AppListItemSchema>;
 export type AppDetail = z.infer<typeof AppDetailSchema>;

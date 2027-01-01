@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
+import { DownloadButton } from '@/components/site/DownloadButton';
 import { ImageSlot } from '@/components/site/ImageSlot';
 import { PageHead } from '@/components/site/PageHead';
 import { Link } from '@/i18n/navigation';
@@ -40,11 +41,7 @@ export default async function AppsPage({ params }: AppsPageProps) {
               <h2>{app.name}</h2>
               <p className="text-mut max-w-[30em]">{app.tagline}</p>
               <div className="flex flex-wrap gap-x-[22px] gap-y-3 items-center">
-                {app.downloadUrl && (
-                  <a className="btn btn-acc" href={app.downloadUrl}>
-                    {t('download')}
-                  </a>
-                )}
+                <DownloadButton downloads={app.downloads} variant="button" />
                 <Link href={`/apps/${app.slug}`}>{t('details')}</Link>
               </div>
             </div>
