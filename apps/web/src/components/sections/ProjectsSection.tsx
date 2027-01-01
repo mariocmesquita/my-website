@@ -44,35 +44,40 @@ export async function ProjectsSection({ projects }: ProjectsSectionProps) {
       </Link>
       {rest.length > 0 && (
         <div>
-          {rest.map((project) => {
-            const text = (
-              <>
+          {rest.map((project) =>
+            project.bannerImage ? (
+              <RowLink
+                key={project.id}
+                href={`/projects/${project.slug}`}
+                className="!grid grid-cols-1 sm:grid-cols-[220px_1fr] !items-center !gap-y-4 sm:!gap-x-8"
+              >
+                <ImageSlot
+                  src={project.bannerImage}
+                  alt={project.title}
+                  sizes="(min-width: 640px) 220px, 100vw"
+                  className="w-full aspect-[16/10]"
+                />
+                <div className="flex flex-col gap-1.5 min-w-0">
+                  <strong className="text-[20px] group-hover:underline decoration-acc decoration-2">
+                    {project.title}
+                  </strong>
+                  <span className="text-mut">{project.summary}</span>
+                  {project.techStack.length > 0 && (
+                    <span className="hidden sm:block text-[15px]">
+                      {project.techStack.join(', ')}
+                    </span>
+                  )}
+                </div>
+              </RowLink>
+            ) : (
+              <RowLink key={project.id} href={`/projects/${project.slug}`}>
                 <strong className="flex-[1_1_220px] text-[20px] group-hover:underline decoration-acc decoration-2">
                   {project.title}
                 </strong>
                 <span className="text-mut flex-[2_1_300px]">{project.summary}</span>
-              </>
-            );
-            return (
-              <RowLink key={project.id} href={`/projects/${project.slug}`}>
-                {project.bannerImage ? (
-                  <>
-                    <ImageSlot
-                      src={project.bannerImage}
-                      alt={project.title}
-                      sizes="160px"
-                      className="w-[120px] sm:w-[160px] flex-none self-center aspect-[16/10]"
-                    />
-                    <div className="flex flex-wrap gap-x-7 gap-y-2 items-baseline flex-[1_1_100%] sm:flex-[1_1_260px]">
-                      {text}
-                    </div>
-                  </>
-                ) : (
-                  text
-                )}
               </RowLink>
-            );
-          })}
+            ),
+          )}
           <RowsEnd />
         </div>
       )}
