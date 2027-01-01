@@ -15,11 +15,12 @@ export function yearOf(date: string | Date): number {
   return new Date(date).getFullYear();
 }
 
-// "2026-01-01" sem hora é lido pelo Date como meia-noite UTC e vira o dia anterior
-// em fusos negativos; aqui ele é tratado como data local.
+// Datas vêm da API como "2026-01-01" ou "2026-01-01T00:00:00.000Z". Lidas pelo Date, viram o dia
+// anterior em fusos negativos e divergem entre servidor (UTC) e navegador, quebrando a hidratação;
+// aqui vale sempre o dia do calendário escrito na string.
 function toDate(date: string | Date): Date {
   if (typeof date === 'string') {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
     if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   }
   return new Date(date);
