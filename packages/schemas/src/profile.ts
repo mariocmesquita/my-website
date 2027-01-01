@@ -40,6 +40,7 @@ export const ProfileSchema = z.object({
   email: z
     .email("E-mail inválido.")
     .max(50, "E-mail deve ter no máximo 50 caracteres."),
+  photo: z.string().nullable().optional(),
   socialLinks: SocialLinksSchema,
   translated: z.boolean().optional(),
   createdAt: z.iso.datetime(),
@@ -66,6 +67,7 @@ export const UpdateProfileSchema = z.object({
   email: z
     .email("E-mail inválido.")
     .max(50, "E-mail deve ter no máximo 50 caracteres."),
+  photo: z.string().nullable().optional(),
   socialLinks: SocialLinksSchema.optional(),
 });
 
