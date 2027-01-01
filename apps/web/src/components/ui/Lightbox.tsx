@@ -1,11 +1,20 @@
 'use client';
 
 import { X, ZoomIn, ZoomOut } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 const MIN_SCALE = 0.5;
 const MAX_SCALE = 2;
 const STEP = 0.25;
+const OPTIMIZABLE_ORIGIN = 'https://firebasestorage.googleapis.com/';
+const CONTROL =
+  'flex h-10 w-10 items-center justify-center text-ink cursor-pointer disabled:opacity-40 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink';
+
+const optimizedSrc = (src: string) =>
+  src.startsWith(OPTIMIZABLE_ORIGIN)
+    ? `/_next/image?url=${encodeURIComponent(src)}&w=1920&q=75`
+    : src;
 
 interface LightboxProps {
   src: string;
@@ -15,7 +24,9 @@ interface LightboxProps {
 }
 
 export function Lightbox({ src, alt, caption, onClose }: LightboxProps) {
+  const t = useTranslations('screenshots');
   const [scale, setScale] = useState(1);
+  const [loaded, setLoaded] = useState(false);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const dragOrigin = useRef<{ px: number; py: number; ox: number; oy: number } | null>(null);
@@ -69,7 +80,7 @@ export function Lightbox({ src, alt, caption, onClose }: LightboxProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex flex-col bg-black/90"
+      className="fixed inset-0 z-[200] flex flex-col bg-paper font-satoshi text-ink"
       onClick={() => {
         if (didDrag.current) {
           didDrag.current = false;
@@ -82,43 +93,50 @@ export function Lightbox({ src, alt, caption, onClose }: LightboxProps) {
         className="relative flex items-center justify-center px-4 py-3"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5">
+        <div className="flex items-center border border-ink bg-paper">
           <button
             type="button"
             onClick={() => zoom(-STEP)}
             disabled={scale <= MIN_SCALE}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-white/70 transition hover:text-white disabled:opacity-30"
-            aria-label="Diminuir zoom"
+            className={CONTROL}
+            aria-label={t('zoomOut')}
           >
-            <ZoomOut size={15} />
+            <ZoomOut size={18} aria-hidden="true" />
           </button>
-          <span className="w-12 text-center font-sans text-[13px] text-white/80 tabular-nums">
+          <span className="w-14 border-x border-ink text-center text-[15px] leading-10 tabular-nums">
             {Math.round(scale * 100)}%
           </span>
           <button
             type="button"
             onClick={() => zoom(STEP)}
             disabled={scale >= MAX_SCALE}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-white/70 transition hover:text-white disabled:opacity-30"
-            aria-label="Aumentar zoom"
+            className={CONTROL}
+            aria-label={t('zoomIn')}
           >
-            <ZoomIn size={15} />
+            <ZoomIn size={18} aria-hidden="true" />
           </button>
         </div>
 
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white"
-          aria-label="Fechar"
+          className={`${CONTROL} absolute right-4 border border-ink bg-paper`}
+          aria-label={t('close')}
         >
-          <X size={18} />
+          <X size={18} aria-hidden="true" />
         </button>
       </div>
 
-      <div className="flex flex-1 items-center justify-center overflow-hidden">
+      <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+        {!loaded && (
+          <span role="status" className="absolute text-[15px] text-mut motion-safe:animate-pulse">
+            {t('loading')}
+          </span>
+        )}
         <img
-          src={src}
+          src={optimizedSrc(src)}
+          onLoad={() => setLoaded(true)}
+          onError={() => setLoaded(true)}
           alt={alt}
           draggable={false}
           onPointerDown={handlePointerDown}
@@ -132,13 +150,13 @@ export function Lightbox({ src, alt, caption, onClose }: LightboxProps) {
             cursor: canDrag ? (isDragging ? 'grabbing' : 'grab') : 'default',
             userSelect: 'none',
           }}
-          className="max-h-[80vh] max-w-[90vw] object-contain"
+          className={`max-h-[80vh] max-w-[90vw] object-contain ${loaded ? 'opacity-100' : 'opacity-0'}`}
         />
       </div>
 
       {caption && (
         <div className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
-          <p className="text-center font-sans text-[13px] text-white/60">{caption}</p>
+          <p className="text-center text-[15px] text-mut">{caption}</p>
         </div>
       )}
     </div>

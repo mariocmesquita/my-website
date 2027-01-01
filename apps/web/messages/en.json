@@ -96,7 +96,9 @@
     "next": "Next",
     "dot": "Screenshot {index}",
     "alt": "Screenshot {index} of {title}",
-    "loading": "Loading image"
+    "loading": "Loading image",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
   },
   "filter": {
     "placeholder": "Filter...",

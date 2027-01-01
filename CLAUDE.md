@@ -125,7 +125,7 @@ src/
 
 **Public site** (scoped by `.site`, set in `(public)/layout.tsx`):
 
-- Tokens: `--site-paper #ECEFEA` · `--site-surf #F2F4F0` · `--site-ink #191C1A` · `--site-mut #3e443e` · `--site-hair #B9BFB8` · `--site-tint #D6DBD4` · `--site-acc #E2A614` · `--site-acc-ink #7A5600`
+- Tokens: `--site-paper #ECEFEA` · `--site-surf #F2F4F0` · `--site-ink #191C1A` · `--site-mut #525852` · `--site-hair #B9BFB8` · `--site-tint #D6DBD4` · `--site-acc #E2A614` · `--site-acc-ink #7A5600`
 - Tailwind classes: `paper`, `surf`, `ink`, `mut`, `hair`, `tint`, `acc`, `acc-ink` (e.g. `bg-paper`, `text-mut`, `border-hair`)
 - Fonts: Satoshi (local, `app/fonts`, `font-satoshi`) for text; Oxanium (`font-oxanium`) for the wordmark, provisional substitute
 - Utilities: `site-wrap` (container), `btn`, `btn-acc`, `field`, `above-grain` (relative + z-index 2: images/photos sit above the paper grain `.site::after`; SVG art in `components/art` stays under it)
