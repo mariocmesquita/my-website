@@ -58,7 +58,10 @@ export const CreateProjectSchema = z.object({
     .array(z.string().min(1))
     .min(1, "Adicione pelo menos uma tecnologia."),
   bannerImage: z.string().nullable().optional(),
-  screenshots: z.array(z.string()).default([]),
+  screenshots: z
+    .array(z.string())
+    .max(10, "Máximo de 10 screenshots.")
+    .default([]),
   githubLink: z
     .url({ protocol: /^https?$/, error: "Link do GitHub inválido." })
     .nullable()
