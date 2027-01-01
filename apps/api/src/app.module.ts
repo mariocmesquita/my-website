@@ -7,6 +7,7 @@ import { AppThrottlerGuard } from '@common/guards/throttler.guard';
 import { FirebaseModule } from '@common/firebase/firebase.module';
 import { LogModule } from '@common/log/log.module';
 import { PrismaModule } from '@common/prisma/prisma.module';
+import { AppsModule } from '@/modules/app/app.module';
 import { CareerModule } from '@/modules/career/career.module';
 import { PostModule } from '@/modules/post/post.module';
 import { ProfileModule } from '@/modules/profile/profile.module';
@@ -22,6 +23,7 @@ import { AppController } from './app.controller';
     ProfileModule,
     CareerModule,
     ProjectModule,
+    AppsModule,
     PostModule,
   ],
   controllers: [AppController],
