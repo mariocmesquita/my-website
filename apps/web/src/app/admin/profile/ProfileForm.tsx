@@ -7,10 +7,13 @@ import { FormProvider } from 'react-hook-form';
 import { FormButton } from '@/components/form/FormButton';
 import { FormField } from '@/components/form/FormField';
 import { FormTextarea } from '@/components/form/FormTextarea';
+import { ImageUploadField } from '@/components/form/ImageUploadField';
 import { useZodForm } from '@/hooks/useZodForm';
-import { type UpdateProfileInput } from '@/http/profile';
+import { type UpdateProfileInput, uploadProfilePhoto } from '@/http/profile';
 
 import { ProfileSocialLinksFields } from './ProfileSocialLinksFields';
+
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 interface ProfileFormProps {
   defaultValues: UpdateProfileInput;
@@ -31,6 +34,16 @@ export function ProfileForm({ defaultValues, isSubmitting, onSubmit }: ProfileFo
   return (
     <FormProvider {...methods}>
       <form onSubmit={methods.handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
+        <ImageUploadField
+          name="photo"
+          label="Foto"
+          uploadFn={uploadProfilePhoto}
+          accept="image/jpeg,image/png,image/webp"
+          allowedTypes={ALLOWED_TYPES}
+          typeErrorMessage="Formato inválido. Use JPG, PNG ou WebP."
+          hint="Quadrada · mín. 400×400px · JPG, PNG ou WebP · máx. 5MB"
+          selectLabel="Clique para selecionar imagem"
+        />
         <FormField name="name" label="Nome" placeholder="Seu nome completo" maxLength={50} />
         <FormField
           name="position"
