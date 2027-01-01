@@ -5,12 +5,20 @@ export const ChangelogEntrySchema = z.object({
   date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Data deve estar no formato AAAA-MM-DD."),
-  items: z.array(z.string()).min(1, "Adicione pelo menos um item."),
+  items: z
+    .array(z.string())
+    .transform((items) => items.map((item) => item.trim()).filter(Boolean))
+    .pipe(z.array(z.string()).min(1, "Adicione pelo menos um item.")),
 });
 
 export const AppFeatureSchema = z.object({
   title: z.string(),
   description: z.string(),
+});
+
+const CreateAppFeatureSchema = z.object({
+  title: z.string().trim().min(1, "Título da feature é obrigatório."),
+  description: z.string().trim(),
 });
 
 export const AppListItemSchema = z.object({
@@ -101,7 +109,7 @@ export const CreateAppSchema = z.object({
     .optional(),
   icon: z.string().nullable().optional(),
   screenshots: z.array(z.string()).default([]),
-  features: z.array(AppFeatureSchema).default([]),
+  features: z.array(CreateAppFeatureSchema).default([]),
   changelog: z
     .array(ChangelogEntrySchema)
     .default([])
