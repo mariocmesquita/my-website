@@ -78,6 +78,8 @@ services:
       NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET}
       NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID}
       NEXT_PUBLIC_FIREBASE_APP_ID: ${NEXT_PUBLIC_FIREBASE_APP_ID}
+    volumes:
+      - web_next_cache:/app/apps/web/.next/cache
     ports:
       - "127.0.0.1:3000:3000"
     networks:
@@ -103,6 +105,8 @@ services:
 
 volumes:
   postgres_data:
+    driver: local
+  web_next_cache:
     driver: local
 
 networks:

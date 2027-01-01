@@ -4,12 +4,12 @@ import { Node } from '@tiptap/core';
 import Link from '@tiptap/extension-link';
 import { generateHTML } from '@tiptap/html';
 import type { Element, ElementContent, Text } from 'hast';
-import NextImage from 'next/image';
 import { useMemo, useState } from 'react';
 import type { Components, ExtraProps } from 'react-markdown';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 
+import { FadeImage } from '@/components/site/FadeImage';
 import { Lightbox } from '@/components/ui/Lightbox';
 import { BASE_EXTENSIONS } from '@/lib/tiptap-extensions';
 
@@ -184,10 +184,10 @@ function buildComponents(setLightbox: SetLightbox): Components {
     img: ({ src, alt }: React.ComponentPropsWithoutRef<'img'>) =>
       typeof src === 'string' ? (
         <span
-          className="block my-2 cursor-zoom-in"
+          className="relative block my-2 cursor-zoom-in"
           onClick={() => setLightbox({ src, alt: alt ?? '', caption: '' })}
         >
-          <NextImage src={src} alt={alt ?? ''} width={800} height={450} className="w-full h-auto" />
+          <FadeImage src={src} alt={alt ?? ''} width={800} height={450} className="w-full h-auto" />
         </span>
       ) : null,
   };

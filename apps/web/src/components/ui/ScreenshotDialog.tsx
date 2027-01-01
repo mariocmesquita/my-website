@@ -1,10 +1,10 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import Image from 'next/image';
+import { ChevronLeft, ChevronRight, Loader2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
+import { FadeImage } from '@/components/site/FadeImage';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/Dialog';
 
@@ -26,6 +26,11 @@ export function ScreenshotDialog({
   onIndexChange,
 }: ScreenshotDialogProps) {
   const t = useTranslations('screenshots');
+  const [loadedSrcs, setLoadedSrcs] = useState<ReadonlySet<string>>(new Set());
+
+  const markLoaded = useCallback((src: string) => {
+    setLoadedSrcs((prev) => (prev.has(src) ? prev : new Set(prev).add(src)));
+  }, []);
 
   const prev = useCallback(() => {
     onIndexChange((index - 1 + images.length) % images.length);
@@ -47,6 +52,11 @@ export function ScreenshotDialog({
   }, [open, prev, next, onOpenChange]);
 
   if (images.length === 0) return null;
+
+  const visibleIndexes = Array.from(
+    new Set([index, (index - 1 + images.length) % images.length, (index + 1) % images.length]),
+  );
+  const currentLoaded = loadedSrcs.has(images[index]!);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -92,14 +102,36 @@ export function ScreenshotDialog({
             )}
 
             <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 shadow-2xl bg-black/30">
-              <Image
-                src={images[index]!}
-                alt={`Screenshot ${index + 1} — ${title}`}
-                fill
-                sizes="(max-width: 1280px) 100vw, 1280px"
-                className="object-contain"
-                priority
-              />
+              {visibleIndexes.map((i) => {
+                const src = images[i]!;
+                const isCurrent = i === index;
+                return (
+                  <div
+                    key={src}
+                    aria-hidden={isCurrent ? undefined : true}
+                    className={`absolute inset-0 ${isCurrent ? '' : 'opacity-0 pointer-events-none'}`}
+                  >
+                    <FadeImage
+                      src={src}
+                      alt={`Screenshot ${i + 1} — ${title}`}
+                      fill
+                      pulse={false}
+                      sizes="(max-width: 1280px) 100vw, 1280px"
+                      className="object-contain"
+                      onLoad={() => markLoaded(src)}
+                    />
+                  </div>
+                );
+              })}
+              {!currentLoaded && (
+                <div
+                  role="status"
+                  className="absolute inset-0 flex items-center justify-center pointer-events-none"
+                >
+                  <Loader2 className="w-8 h-8 animate-spin text-white/60" aria-hidden="true" />
+                  <span className="sr-only">{t('loading')}</span>
+                </div>
+              )}
             </div>
 
             {images.length > 1 && (

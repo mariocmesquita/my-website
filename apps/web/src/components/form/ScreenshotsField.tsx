@@ -62,6 +62,8 @@ function SortableScreenshot({ url, index, onRemove }: SortableScreenshotProps) {
   );
 }
 
+const MAX_SCREENSHOTS = 10;
+
 interface ScreenshotsFieldProps {
   name: string;
   label: string;
@@ -75,12 +77,26 @@ export function ScreenshotsField({ name, label, uploadFn }: ScreenshotsFieldProp
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = `${name}-upload`;
   const urls: string[] = watch(name) ?? [];
+  const isFull = urls.length >= MAX_SCREENSHOTS;
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []);
-    if (!files.length) return;
+    const selectedFiles = Array.from(e.target.files ?? []);
+    if (!selectedFiles.length) return;
+
+    const available = MAX_SCREENSHOTS - urls.length;
+    if (available <= 0) {
+      toast.error(`Máximo de ${MAX_SCREENSHOTS} screenshots.`);
+      if (inputRef.current) inputRef.current.value = '';
+      return;
+    }
+    const files = selectedFiles.slice(0, available);
+    if (files.length < selectedFiles.length) {
+      toast.warning(
+        `Máximo de ${MAX_SCREENSHOTS} screenshots: enviando apenas ${files.length} de ${selectedFiles.length} arquivos.`,
+      );
+    }
 
     const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
     const MAX_SIZE = 5 * 1024 * 1024;
@@ -143,13 +159,13 @@ export function ScreenshotsField({ name, label, uploadFn }: ScreenshotsFieldProp
       <div className="flex items-center justify-between">
         <p className="text-xs text-muted-foreground">
           {urls.length > 0
-            ? `${urls.length} screenshot${urls.length > 1 ? 's' : ''}`
+            ? `${urls.length}/${MAX_SCREENSHOTS} screenshot${urls.length > 1 ? 's' : ''}`
             : 'Nenhum screenshot adicionado.'}
         </p>
         <label
           htmlFor={inputId}
-          aria-disabled={isUploading}
-          className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-brand bg-background px-3 py-1.5 text-xs font-medium text-foreground transition hover:bg-brand hover:text-brand-foreground aria-disabled:opacity-60"
+          aria-disabled={isUploading || isFull}
+          className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-brand bg-background px-3 py-1.5 text-xs font-medium text-foreground transition hover:bg-brand hover:text-brand-foreground aria-disabled:pointer-events-none aria-disabled:opacity-60"
         >
           {isUploading ? <Loader2 size={12} className="animate-spin" /> : <Images size={12} />}
           {isUploading ? 'Enviando...' : 'Adicionar screenshots'}
@@ -177,7 +193,7 @@ export function ScreenshotsField({ name, label, uploadFn }: ScreenshotsFieldProp
         type="file"
         accept="image/jpeg,image/png,image/webp"
         multiple
-        disabled={isUploading}
+        disabled={isUploading || isFull}
         className="hidden"
         onChange={handleFileChange}
       />

@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { FadeImage } from '@/components/site/FadeImage';
 
 interface ImageSlotProps {
   src?: string | null;
@@ -14,7 +14,7 @@ export function ImageSlot({ src, alt, className, sizes, fit = 'cover', priority 
 
   return (
     <div className={`relative bg-tint ${className ?? ''}`}>
-      <Image
+      <FadeImage
         src={src}
         alt={alt}
         fill

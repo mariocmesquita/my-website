@@ -1,8 +1,8 @@
 'use client';
 
-import NextImage from 'next/image';
 import { useState } from 'react';
 
+import { FadeImage } from '@/components/site/FadeImage';
 import { Lightbox } from '@/components/ui/Lightbox';
 
 interface ClickableBannerImageProps {
@@ -18,9 +18,9 @@ export function ClickableBannerImage({ src, alt }: ClickableBannerImageProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="block w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="relative block w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
-        <NextImage
+        <FadeImage
           src={src}
           alt={alt}
           width={1280}

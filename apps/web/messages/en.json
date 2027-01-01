@@ -83,7 +83,9 @@
     "relatedPost": "Post: how I built the app",
     "listMeta": "{platform}, {price}, version {version}",
     "buildingNow": "Building now",
-    "galleryOpen": "Open screenshot {index}"
+    "galleryOpen": "Open screenshot {index}",
+    "galleryPrevious": "Previous image",
+    "galleryNext": "Next image"
   },
   "relatedProjects": "Related projects",
   "relatedPosts": "Related posts",
@@ -92,7 +94,8 @@
     "close": "Close",
     "previous": "Previous",
     "next": "Next",
-    "dot": "Screenshot {index}"
+    "dot": "Screenshot {index}",
+    "loading": "Loading image"
   },
   "filter": {
     "placeholder": "Filter...",
