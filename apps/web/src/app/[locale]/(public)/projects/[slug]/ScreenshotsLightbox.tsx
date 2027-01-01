@@ -25,7 +25,7 @@ export function ScreenshotsLightbox({ project }: { project: ProjectDetail }) {
     <section className="site-wrap flex flex-col gap-5 pt-16">
       <h2 className="text-[28px] tracking-[-0.015em] font-bold">{t('label')}</h2>
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4">
+      <div className="above-grain grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4">
         {screenshots.map((src, i) => (
           <button
             key={i}
@@ -35,7 +35,7 @@ export function ScreenshotsLightbox({ project }: { project: ProjectDetail }) {
           >
             <FadeImage
               src={src}
-              alt={`Screenshot ${i + 1} — ${project.title}`}
+              alt={t('alt', { index: i + 1, title: project.title })}
               fill
               sizes="(max-width: 640px) 100vw, 360px"
               className="object-cover transition-opacity duration-200 group-hover:opacity-90"

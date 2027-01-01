@@ -32,9 +32,6 @@ export function detectOs(): AppOs | null {
   return null;
 }
 
-const downloadLabel = (download: AppDownload): string =>
-  download.label ? `${OS_NAMES[download.os]} · ${download.label}` : OS_NAMES[download.os];
-
 const subscribeNoop = () => () => {};
 const getServerOs = (): AppOs | null => null;
 
@@ -51,11 +48,16 @@ export function DownloadButton({ downloads, variant, className }: DownloadButton
         {t('downloadFor', { platform: OS_NAMES[primary.os] })}
       </a>
       {variant === 'full' && downloads.length > 1 && (
-        <div className="flex flex-col gap-1.5 items-start">
-          <span className="text-mut text-[15px]">{t('allDownloads')}</span>
+        <div className="flex flex-col">
+          <span className="pb-2 text-mut text-[15px]">{t('allDownloads')}</span>
           {downloads.map((download) => (
-            <a key={download.url} href={download.url}>
-              {downloadLabel(download)}
+            <a
+              key={download.url}
+              href={download.url}
+              className="flex justify-between gap-3 py-[10px] border-t border-hair text-[15px] no-underline"
+            >
+              <span className="underline underline-offset-4">{OS_NAMES[download.os]}</span>
+              {download.label && <span className="text-mut">{download.label}</span>}
             </a>
           ))}
         </div>

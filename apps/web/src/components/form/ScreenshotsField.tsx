@@ -152,7 +152,7 @@ export function ScreenshotsField({ name, label, uploadFn }: ScreenshotsFieldProp
       <div className="flex items-baseline justify-between">
         <label className="text-sm font-medium text-foreground">{label}</label>
         <span className="text-xs text-muted-foreground">
-          16:9 · JPG, PNG ou WebP · máx. 5MB por imagem
+          Proporção 16:10. JPG, PNG ou WebP, até 5 MB por imagem.
         </span>
       </div>
 

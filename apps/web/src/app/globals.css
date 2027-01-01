@@ -100,7 +100,7 @@
   --site-paper: #ecefea;
   --site-surf: #f2f4f0;
   --site-ink: #191c1a;
-  --site-mut: #525852;
+  --site-mut: #3e443e;
   --site-hair: #b9bfb8;
   --site-tint: #d6dbd4;
   --site-acc: #e2a614;
@@ -193,6 +193,12 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.1 0 0 0 0 0.12 0 0 0 0 0.1 0.55 0 0 0 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: 240px 240px;
   }
+}
+
+/* Imagens e fotos ficam acima do grão do papel (.site::after, z-index 1); ilustrações SVG não usam. */
+@utility above-grain {
+  position: relative;
+  z-index: 2;
 }
 
 @utility site-wrap {

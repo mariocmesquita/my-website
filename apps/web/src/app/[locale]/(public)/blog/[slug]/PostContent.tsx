@@ -184,7 +184,7 @@ function buildComponents(setLightbox: SetLightbox): Components {
     img: ({ src, alt }: React.ComponentPropsWithoutRef<'img'>) =>
       typeof src === 'string' ? (
         <span
-          className="relative block my-2 cursor-zoom-in"
+          className="above-grain block my-2 cursor-zoom-in"
           onClick={() => setLightbox({ src, alt: alt ?? '', caption: '' })}
         >
           <FadeImage src={src} alt={alt ?? ''} width={800} height={450} className="w-full h-auto" />

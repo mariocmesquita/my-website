@@ -1,11 +1,12 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Loader2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 
 import { FadeImage } from '@/components/site/FadeImage';
-import { Button } from '@/components/ui/button';
+import { GalleryNavButton } from '@/components/site/GalleryNavButton';
+import { ThumbStrip } from '@/components/site/ThumbStrip';
 import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/Dialog';
 
 interface ScreenshotDialogProps {
@@ -61,105 +62,77 @@ export function ScreenshotDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
-        <DialogOverlay className="bg-black/85 backdrop-blur-md" />
+        <DialogOverlay className="bg-paper" />
 
         <div
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-8 animate-in fade-in-0 duration-200"
+          className="fixed inset-0 z-50 flex flex-col items-center gap-4 overflow-y-auto bg-paper p-4 font-satoshi text-ink animate-in fade-in-0 duration-200 sm:p-8"
           onClick={() => onOpenChange(false)}
         >
           <div
-            className="w-full max-w-5xl flex items-center justify-between mb-3 px-1"
+            className="flex w-full max-w-5xl items-center justify-between"
             onClick={(e) => e.stopPropagation()}
           >
-            <span className="font-sans text-[12px] tabular-nums text-white/40">
+            <span className="text-[15px] tabular-nums text-ink">
               {index + 1} / {images.length}
             </span>
-            <Button
-              variant="ghost"
-              size="icon"
+            <button
+              type="button"
               onClick={() => onOpenChange(false)}
-              className="w-8 h-8 rounded-full text-white/50 hover:text-white hover:bg-white/10"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center border border-ink bg-paper text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-              <X className="w-4 h-4" />
+              <X className="h-5 w-5" aria-hidden="true" />
               <span className="sr-only">{t('close')}</span>
-            </Button>
+            </button>
           </div>
 
           <div
-            className="flex w-full max-w-5xl items-center gap-3"
+            className="relative aspect-[16/10] w-[min(100%,calc((100vh-220px)*1.6))] bg-tint"
             onClick={(e) => e.stopPropagation()}
           >
-            {images.length > 1 && (
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={prev}
-                className="w-10 h-10 shrink-0 rounded-full bg-black/40 border-white/15 text-white hover:bg-black/65 hover:text-white hover:border-white/30 backdrop-blur-sm shadow-lg"
-              >
-                <ChevronLeft className="w-5 h-5" />
-                <span className="sr-only">{t('previous')}</span>
-              </Button>
-            )}
-
-            <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 shadow-2xl bg-black/30">
-              {visibleIndexes.map((i) => {
-                const src = images[i]!;
-                const isCurrent = i === index;
-                return (
-                  <div
-                    key={src}
-                    aria-hidden={isCurrent ? undefined : true}
-                    className={`absolute inset-0 ${isCurrent ? '' : 'opacity-0 pointer-events-none'}`}
-                  >
-                    <FadeImage
-                      src={src}
-                      alt={`Screenshot ${i + 1} — ${title}`}
-                      fill
-                      pulse={false}
-                      sizes="(max-width: 1280px) 100vw, 1280px"
-                      className="object-contain"
-                      onLoad={() => markLoaded(src)}
-                    />
-                  </div>
-                );
-              })}
-              {!currentLoaded && (
+            {visibleIndexes.map((i) => {
+              const src = images[i]!;
+              const isCurrent = i === index;
+              return (
                 <div
-                  role="status"
-                  className="absolute inset-0 flex items-center justify-center pointer-events-none"
+                  key={src}
+                  aria-hidden={isCurrent ? undefined : true}
+                  className={`absolute inset-0 overflow-hidden ${isCurrent ? '' : 'opacity-0 pointer-events-none'}`}
                 >
-                  <Loader2 className="w-8 h-8 animate-spin text-white/60" aria-hidden="true" />
-                  <span className="sr-only">{t('loading')}</span>
+                  <FadeImage
+                    src={src}
+                    alt={t('alt', { index: i + 1, title })}
+                    fill
+                    sizes="(max-width: 1280px) 100vw, 1280px"
+                    className="object-contain"
+                    onLoad={() => markLoaded(src)}
+                  />
                 </div>
-              )}
-            </div>
-
+              );
+            })}
+            {!currentLoaded && (
+              <span role="status" className="sr-only">
+                {t('loading')}
+              </span>
+            )}
             {images.length > 1 && (
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={next}
-                className="w-10 h-10 shrink-0 rounded-full bg-black/40 border-white/15 text-white hover:bg-black/65 hover:text-white hover:border-white/30 backdrop-blur-sm shadow-lg"
-              >
-                <ChevronRight className="w-5 h-5" />
-                <span className="sr-only">{t('next')}</span>
-              </Button>
+              <>
+                <GalleryNavButton direction="previous" label={t('previous')} onClick={prev} />
+                <GalleryNavButton direction="next" label={t('next')} onClick={next} />
+              </>
             )}
           </div>
 
           {images.length > 1 && (
-            <div className="flex items-center gap-2 mt-5" onClick={(e) => e.stopPropagation()}>
-              {images.map((_, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => onIndexChange(i)}
-                  aria-label={t('dot', { index: i + 1 })}
-                  className={`rounded-full transition-all duration-300 ${
-                    i === index ? 'w-5 h-1.5 bg-white' : 'w-1.5 h-1.5 bg-white/30 hover:bg-white/55'
-                  }`}
-                />
-              ))}
+            <div className="w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
+              <ThumbStrip
+                images={images}
+                selected={index}
+                onSelect={onIndexChange}
+                getLabel={(i) => t('dot', { index: i + 1 })}
+                thumbClassName="w-24"
+                centered
+                sizes="96px"
+              />
             </div>
           )}
         </div>
