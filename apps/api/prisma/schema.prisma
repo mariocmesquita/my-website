@@ -93,10 +93,10 @@ model App {
     version         String   @db.VarChar(30)
     size            String?  @db.VarChar(30)
     requirements    String?  @db.VarChar(200)
-    downloadUrl     String?  @map("download_url") @db.Text
     githubUrl       String?  @map("github_url") @db.Text
     relatedPostSlug String?  @map("related_post_slug") @db.VarChar(200)
     icon            String?  @db.Text
+    downloads       Json     @default("[]")
     screenshots     Json     @default("[]")
     features        Json     @default("[]")
     changelog       Json     @default("[]")

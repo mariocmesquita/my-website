@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { BackLink } from '@/components/site/BackLink';
+import { DownloadButton } from '@/components/site/DownloadButton';
 import { ImageSlot } from '@/components/site/ImageSlot';
 import { RowsEnd } from '@/components/site/RowLink';
 import { NotTranslatedBanner } from '@/components/ui/NotTranslatedBanner';
@@ -113,10 +114,8 @@ export default async function AppPage({ params }: AppPageProps) {
             <h1 className="text-[28px] leading-[1.1] tracking-[-.015em] font-bold">{app.name}</h1>
           </div>
           <p className="text-mut">{app.tagline}</p>
-          {app.downloadUrl ? (
-            <a className="btn btn-acc justify-center" href={app.downloadUrl}>
-              {t('downloadFor', { platform: app.platform })}
-            </a>
+          {app.downloads.length > 0 ? (
+            <DownloadButton downloads={app.downloads} variant="full" className="justify-center" />
           ) : (
             <p className="text-mut">{t('downloadSoon')}</p>
           )}
