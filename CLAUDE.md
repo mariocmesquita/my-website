@@ -21,6 +21,7 @@ Personal website monorepo (Turborepo + pnpm): `apps/api` (NestJS), `apps/web` (N
 **Architecture**:
 
 - Feature modules: `src/modules/<feature>/` — `controller.ts`, `service.ts`, `repository.ts`, `module.ts`
+- `app` module (`src/modules/app/`): classes named `Apps*` (`AppsController`, `AppsService`, `AppsRepository`, `AppsModule`); public `GET /apps` + `GET /apps/:slug`, admin CRUD + translations
 - Infrastructure: `src/common/` — `prisma/`, `firebase/`, `log/`, `guards/`, `filters/`, `locales.ts`
 
 **Infrastructure details**:
@@ -40,7 +41,7 @@ Personal website monorepo (Turborepo + pnpm): `apps/api` (NestJS), `apps/web` (N
 - All IDs: UUIDv7
 - Prisma 7: generator is `prisma-client`; import from `'../../generated/prisma/client'`
 - CORS: prod origins from env, dev allows localhost
-- Translation endpoints on all 4 entities (profile, career, project, post): `GET/PUT /:id/translations/:locale`
+- Translation endpoints on all 5 entities (profile, career, project, post, app): `GET/PUT /:id/translations/:locale`
 - Public GETs accept optional `?locale=` param (defaults to `'en'`)
 
 ---
@@ -57,7 +58,7 @@ src/
 │   ├── [locale]/(public)/  # Public pages — locale-prefixed; layout.tsx = Navbar + Footer inside `.site`
 │   │   ├── page.tsx        # Landing (hero, projects, career, posts, contact)
 │   │   ├── career/  apps/ (+ [slug])  projects/ (+ [slug])  blog/ (+ [slug])
-│   ├── admin/              # Protected admin (dashboard, career, projects, posts, profile)
+│   ├── admin/              # Protected admin (dashboard, career, projects, apps, posts, profile)
 │   ├── auth/sign-in/
 │   ├── fonts/              # Local Satoshi woff2 files
 │   ├── web-api/            # Next route handlers (auth/session iron-session POST/DELETE, post likes)
@@ -65,16 +66,16 @@ src/
 ├── components/
 │   ├── admin/              # LocaleToggle, OtherLocaleDialog, AdminBreadcrumb, AdminSidebar
 │   ├── art/                # Public SVG drawings (SceneArt, RocketArt, MushroomArt); geometry from pure functions in draw.ts
-│   ├── form/               # FormField, FormButton, FormError, FormTextarea, FormDatePicker, FormSwitch, MarkdownEditor
+│   ├── form/               # FormField, FormButton, FormError, FormTextarea, FormDatePicker, FormSwitch, MarkdownEditor, ScreenshotsField (shared by projects and apps admin)
 │   ├── layout/             # Navbar, Footer, LanguageSwitcher (no Sidebar)
 │   ├── sections/           # HeroSection, HeroAppCard, ProjectsSection, CareerSection, PostsSection, ContactSection
 │   ├── site/               # Public primitives: PageHead, SectionHead, RowLink, BackLink, ImageSlot
 │   └── ui/                 # LikeButton, FilterPopover, Lightbox, ScreenshotDialog, NotTranslatedBanner, shadcn components
-├── hooks/                  # useZodForm, useProfile, useCareer, useProjects, usePosts, useLogs, useFilterParams
-├── http/                   # Pure client fetch functions (auth, profile, career, project, post, log)
+├── hooks/                  # useZodForm, useProfile, useCareer, useProjects, useApps, usePosts, useLogs, useFilterParams
+├── http/                   # Pure client fetch functions (auth, profile, career, project, app, post, log)
 ├── i18n/                   # next-intl config: routing.ts, navigation.ts, request.ts
-├── lib/                    # apps.ts (fixed app data, no backend), format.ts (date formatting), reading-time.ts, tiptap-extensions.ts
-├── server/                 # Server-side fetch + DAL (session, profile, career, project, post)
+├── lib/                    # format.ts (date formatting), reading-time.ts, tiptap-extensions.ts
+├── server/                 # Server-side fetch + DAL (session, profile, career, project, app, post)
 └── proxy.ts                # Locale detection + route protection (Node.js runtime)
 ```
 
@@ -114,7 +115,7 @@ src/
 
 **`@my-website/env`** — env validation via `@t3-oss/env-nextjs`. Single `index.ts` used by both apps.
 
-**`@my-website/schemas`** — shared Zod schemas. Current exports: Profile, Career, Project, Post (list item, detail, admin, create, update), Log (entry, list response), `*Translation` schemas for all 4 entities.
+**`@my-website/schemas`** — shared Zod schemas. Current exports: Profile, Career, Project, Post (list item, detail, admin, create, update), App (list item, detail, admin, create, update), Log (entry, list response), `*Translation` schemas for all 5 entities (profile, career, project, post, app).
 
 ---
 
