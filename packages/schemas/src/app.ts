@@ -120,7 +120,10 @@ export const CreateAppSchema = z.object({
     .nullable()
     .optional(),
   icon: z.string().nullable().optional(),
-  screenshots: z.array(z.string()).default([]),
+  screenshots: z
+    .array(z.string())
+    .max(10, "Máximo de 10 screenshots.")
+    .default([]),
   features: z.array(CreateAppFeatureSchema).default([]),
   changelog: z
     .array(ChangelogEntrySchema)

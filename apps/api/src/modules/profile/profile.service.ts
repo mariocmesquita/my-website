@@ -37,7 +37,9 @@ export class ProfileService {
     const fileName = `profile/${uuidv7()}${ext}`;
     const bucket = getStorage().bucket(env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET);
     const file = bucket.file(fileName);
-    await file.save(buffer, { metadata: { contentType: mimetype } });
+    await file.save(buffer, {
+      metadata: { contentType: mimetype, cacheControl: 'public, max-age=31536000, immutable' },
+    });
     const encodedPath = encodeURIComponent(fileName);
     return `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodedPath}?alt=media`;
   }
