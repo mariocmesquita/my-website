@@ -2,12 +2,14 @@
 
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Dialog as DialogPrimitive } from 'radix-ui';
 import { useCallback, useEffect, useState } from 'react';
 
 import { FadeImage } from '@/components/site/FadeImage';
 import { GalleryNavButton } from '@/components/site/GalleryNavButton';
 import { ThumbStrip } from '@/components/site/ThumbStrip';
-import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/Dialog';
+import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from '@/components/ui/Dialog';
+import { useReturnFocus } from '@/hooks/useReturnFocus';
 
 interface ScreenshotDialogProps {
   images: string[];
@@ -27,6 +29,7 @@ export function ScreenshotDialog({
   onIndexChange,
 }: ScreenshotDialogProps) {
   const t = useTranslations('screenshots');
+  const returnFocus = useReturnFocus();
   const [loadedSrcs, setLoadedSrcs] = useState<ReadonlySet<string>>(new Set());
 
   const markLoaded = useCallback((src: string) => {
@@ -46,11 +49,10 @@ export function ScreenshotDialog({
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'ArrowLeft') prev();
       else if (e.key === 'ArrowRight') next();
-      else if (e.key === 'Escape') onOpenChange(false);
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [open, prev, next, onOpenChange]);
+  }, [open, prev, next]);
 
   if (images.length === 0) return null;
 
@@ -64,10 +66,13 @@ export function ScreenshotDialog({
       <DialogPortal>
         <DialogOverlay className="bg-paper" />
 
-        <div
-          className="fixed inset-0 z-50 flex flex-col items-center gap-4 overflow-y-auto bg-paper p-4 font-satoshi text-ink animate-in fade-in-0 duration-200 sm:p-8"
+        <DialogPrimitive.Content
+          aria-describedby={undefined}
+          {...returnFocus}
+          className="fixed inset-0 z-50 flex flex-col items-center gap-4 overflow-y-auto bg-paper p-4 font-satoshi text-ink outline-none animate-in fade-in-0 duration-200 sm:p-8"
           onClick={() => onOpenChange(false)}
         >
+          <DialogTitle className="sr-only">{title}</DialogTitle>
           <div
             className="flex w-full max-w-5xl items-center justify-between"
             onClick={(e) => e.stopPropagation()}
@@ -135,7 +140,7 @@ export function ScreenshotDialog({
               />
             </div>
           )}
-        </div>
+        </DialogPrimitive.Content>
       </DialogPortal>
     </Dialog>
   );

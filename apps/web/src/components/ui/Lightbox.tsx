@@ -2,7 +2,11 @@
 
 import { X, ZoomIn, ZoomOut } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { Dialog as DialogPrimitive } from 'radix-ui';
+import { useRef, useState } from 'react';
+
+import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from '@/components/ui/Dialog';
+import { useReturnFocus } from '@/hooks/useReturnFocus';
 
 const MIN_SCALE = 0.5;
 const MAX_SCALE = 2;
@@ -25,6 +29,7 @@ interface LightboxProps {
 
 export function Lightbox({ src, alt, caption, onClose }: LightboxProps) {
   const t = useTranslations('screenshots');
+  const returnFocus = useReturnFocus();
   const [scale, setScale] = useState(1);
   const [loaded, setLoaded] = useState(false);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -39,18 +44,6 @@ export function Lightbox({ src, alt, caption, onClose }: LightboxProps) {
     setScale(next);
     if (next <= 1) setOffset({ x: 0, y: 0 });
   };
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLImageElement>) => {
     if (!canDrag) return;
@@ -79,86 +72,97 @@ export function Lightbox({ src, alt, caption, onClose }: LightboxProps) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[200] flex flex-col bg-paper font-satoshi text-ink"
-      onClick={() => {
-        if (didDrag.current) {
-          didDrag.current = false;
-          return;
-        }
-        onClose();
-      }}
-    >
-      <div
-        className="relative flex items-center justify-center px-4 py-3"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center border border-ink bg-paper">
-          <button
-            type="button"
-            onClick={() => zoom(-STEP)}
-            disabled={scale <= MIN_SCALE}
-            className={CONTROL}
-            aria-label={t('zoomOut')}
-          >
-            <ZoomOut size={18} aria-hidden="true" />
-          </button>
-          <span className="w-14 border-x border-ink text-center text-[15px] leading-10 tabular-nums">
-            {Math.round(scale * 100)}%
-          </span>
-          <button
-            type="button"
-            onClick={() => zoom(STEP)}
-            disabled={scale >= MAX_SCALE}
-            className={CONTROL}
-            aria-label={t('zoomIn')}
-          >
-            <ZoomIn size={18} aria-hidden="true" />
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className={`${CONTROL} absolute right-4 border border-ink bg-paper`}
-          aria-label={t('close')}
-        >
-          <X size={18} aria-hidden="true" />
-        </button>
-      </div>
-
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden">
-        {!loaded && (
-          <span role="status" className="absolute text-[15px] text-mut motion-safe:animate-pulse">
-            {t('loading')}
-          </span>
-        )}
-        <img
-          src={optimizedSrc(src)}
-          onLoad={() => setLoaded(true)}
-          onError={() => setLoaded(true)}
-          alt={alt}
-          draggable={false}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          onClick={handleImageClick}
-          style={{
-            transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
-            transition: isDragging ? 'none' : 'transform 0.2s ease',
-            cursor: canDrag ? (isDragging ? 'grabbing' : 'grab') : 'default',
-            userSelect: 'none',
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogPortal>
+        <DialogOverlay className="z-[200] bg-paper" />
+        <DialogPrimitive.Content
+          aria-describedby={undefined}
+          {...returnFocus}
+          className="fixed inset-0 z-[200] flex flex-col bg-paper font-satoshi text-ink outline-none"
+          onClick={() => {
+            if (didDrag.current) {
+              didDrag.current = false;
+              return;
+            }
+            onClose();
           }}
-          className={`max-h-[80vh] max-w-[90vw] object-contain ${loaded ? 'opacity-100' : 'opacity-0'}`}
-        />
-      </div>
+        >
+          <DialogTitle className="sr-only">{alt}</DialogTitle>
+          <div
+            className="relative flex items-center justify-center px-4 py-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center border border-ink bg-paper">
+              <button
+                type="button"
+                onClick={() => zoom(-STEP)}
+                disabled={scale <= MIN_SCALE}
+                className={CONTROL}
+                aria-label={t('zoomOut')}
+              >
+                <ZoomOut size={18} aria-hidden="true" />
+              </button>
+              <span className="w-14 border-x border-ink text-center text-[15px] leading-10 tabular-nums">
+                {Math.round(scale * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() => zoom(STEP)}
+                disabled={scale >= MAX_SCALE}
+                className={CONTROL}
+                aria-label={t('zoomIn')}
+              >
+                <ZoomIn size={18} aria-hidden="true" />
+              </button>
+            </div>
 
-      {caption && (
-        <div className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
-          <p className="text-center text-[15px] text-mut">{caption}</p>
-        </div>
-      )}
-    </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className={`${CONTROL} absolute right-4 border border-ink bg-paper`}
+              aria-label={t('close')}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+            {!loaded && (
+              <span
+                role="status"
+                className="absolute text-[15px] text-mut motion-safe:animate-pulse"
+              >
+                {t('loading')}
+              </span>
+            )}
+            <img
+              src={optimizedSrc(src)}
+              onLoad={() => setLoaded(true)}
+              onError={() => setLoaded(true)}
+              alt={alt}
+              draggable={false}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              onClick={handleImageClick}
+              style={{
+                transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
+                transition: isDragging ? 'none' : 'transform 0.2s ease',
+                cursor: canDrag ? (isDragging ? 'grabbing' : 'grab') : 'default',
+                userSelect: 'none',
+              }}
+              className={`max-h-[80vh] max-w-[90vw] object-contain ${loaded ? 'opacity-100' : 'opacity-0'}`}
+            />
+          </div>
+
+          {caption && (
+            <div className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
+              <p className="text-center text-[15px] text-mut">{caption}</p>
+            </div>
+          )}
+        </DialogPrimitive.Content>
+      </DialogPortal>
+    </Dialog>
   );
 }
