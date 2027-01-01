@@ -17,6 +17,7 @@ const emptyDefaults: UpdateProfileInput = {
   description: '',
   bio: '',
   email: '',
+  photo: null,
   socialLinks: { github: '', linkedin: '', instagram: '', youtube: '' },
 };
 
@@ -36,6 +37,7 @@ export function ProfileFormContainer() {
             description: profile.description,
             bio: profile.bio,
             email: profile.email,
+            photo: profile.photo,
             socialLinks: profile.socialLinks,
           }
         : emptyDefaults,

@@ -8,6 +8,7 @@ import {
   type UpdateProfileInput,
   type UpsertProfileTranslationInput,
 } from '@my-website/schemas/profile';
+import { z } from 'zod';
 
 import { handleResponse } from './utils';
 
@@ -59,4 +60,16 @@ export async function updateProfile(token: string, data: UpdateProfileInput): Pr
     body: JSON.stringify(data),
   });
   return handleResponse(response, ProfileSchema);
+}
+
+export async function uploadProfilePhoto(token: string, file: File): Promise<string> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const response = await fetch(`${env.NEXT_PUBLIC_API_URL}/profile/upload`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: formData,
+  });
+  const data = await handleResponse(response, z.object({ url: z.string() }));
+  return data.url;
 }

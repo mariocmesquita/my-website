@@ -3,6 +3,7 @@ import { type Profile } from '@my-website/schemas/profile';
 import { getTranslations } from 'next-intl/server';
 
 import { HeroAppCard } from '@/components/sections/HeroAppCard';
+import { ImageSlot } from '@/components/site/ImageSlot';
 import { getFeaturedApp } from '@/server/app';
 
 interface HeroSectionProps {
@@ -36,6 +37,15 @@ export async function HeroSection({ profile, careers, locale }: HeroSectionProps
       }`}
     >
       <div className="flex flex-col gap-[22px] items-start">
+        {profile?.photo && (
+          <ImageSlot
+            src={profile.photo}
+            alt={fullName}
+            sizes="84px"
+            priority
+            className="w-[84px] h-[84px] rounded-full overflow-hidden flex-none"
+          />
+        )}
         <h1 className="text-[clamp(46px,6.4vw,84px)] leading-[0.96] tracking-[-0.035em] font-bold">
           {firstName}
           {lastNames && (
