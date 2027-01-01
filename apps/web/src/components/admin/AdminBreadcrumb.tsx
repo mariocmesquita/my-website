@@ -7,6 +7,7 @@ const ROUTE_LABELS: Record<string, string> = {
   dashboard: 'Dashboard',
   career: 'Carreira',
   projects: 'Projetos',
+  apps: 'Apps',
   posts: 'Posts',
   profile: 'Perfil',
   new: 'Novo',

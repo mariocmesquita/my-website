@@ -3,7 +3,7 @@ import { type Profile } from '@my-website/schemas/profile';
 import { getTranslations } from 'next-intl/server';
 
 import { HeroAppCard } from '@/components/sections/HeroAppCard';
-import { getFeaturedApp } from '@/lib/apps';
+import { getFeaturedApp } from '@/server/app';
 
 interface HeroSectionProps {
   profile: Profile | null;
@@ -15,7 +15,7 @@ const FALLBACK_NAME = 'Mário Mesquita';
 
 export async function HeroSection({ profile, careers, locale }: HeroSectionProps) {
   const t = await getTranslations('hero');
-  const app = getFeaturedApp(locale);
+  const app = await getFeaturedApp(locale);
 
   const fullName = profile?.name?.trim() || FALLBACK_NAME;
   const [firstName = fullName, ...rest] = fullName.split(/\s+/);

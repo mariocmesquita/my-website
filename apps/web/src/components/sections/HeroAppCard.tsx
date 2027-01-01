@@ -1,11 +1,11 @@
+import { type AppListItem } from '@my-website/schemas/app';
 import { getTranslations } from 'next-intl/server';
 
 import { ImageSlot } from '@/components/site/ImageSlot';
 import { Link } from '@/i18n/navigation';
-import { type ResolvedApp } from '@/lib/apps';
 
 interface HeroAppCardProps {
-  app: ResolvedApp;
+  app: AppListItem;
 }
 
 export async function HeroAppCard({ app }: HeroAppCardProps) {
@@ -23,7 +23,7 @@ export async function HeroAppCard({ app }: HeroAppCardProps) {
       />
       <div>
         <h3 className="text-[26px] leading-[1.15] tracking-[-0.01em] font-bold">{app.name}</h3>
-        <p className="text-mut mt-1.5">{app.summary}</p>
+        <p className="text-mut mt-1.5">{app.tagline}</p>
       </div>
       <div className="flex flex-wrap gap-x-[22px] gap-y-3 items-center">
         {app.downloadUrl && (

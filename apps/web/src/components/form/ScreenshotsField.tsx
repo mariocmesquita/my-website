@@ -15,7 +15,6 @@ import { useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import { uploadProjectFile } from '@/http/project';
 import { useAuth } from '@/server/firebase';
 
 interface SortableScreenshotProps {
@@ -66,13 +65,15 @@ function SortableScreenshot({ url, index, onRemove }: SortableScreenshotProps) {
 interface ScreenshotsFieldProps {
   name: string;
   label: string;
+  uploadFn: (token: string, file: File) => Promise<string>;
 }
 
-export function ScreenshotsField({ name, label }: ScreenshotsFieldProps) {
+export function ScreenshotsField({ name, label, uploadFn }: ScreenshotsFieldProps) {
   const { watch, setValue } = useFormContext();
   const { getToken } = useAuth();
   const [isUploading, setIsUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = `${name}-upload`;
   const urls: string[] = watch(name) ?? [];
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
@@ -103,9 +104,7 @@ export function ScreenshotsField({ name, label }: ScreenshotsFieldProps) {
     setIsUploading(true);
     try {
       const token = await getToken();
-      const uploaded = await Promise.all(
-        files.map((file) => uploadProjectFile(token, file, 'screenshot')),
-      );
+      const uploaded = await Promise.all(files.map((file) => uploadFn(token, file)));
       setValue(name, [...urls, ...uploaded], { shouldValidate: true });
     } catch {
       toast.error('Erro ao fazer upload dos screenshots.');
@@ -148,7 +147,7 @@ export function ScreenshotsField({ name, label }: ScreenshotsFieldProps) {
             : 'Nenhum screenshot adicionado.'}
         </p>
         <label
-          htmlFor="screenshots-upload"
+          htmlFor={inputId}
           aria-disabled={isUploading}
           className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-brand bg-background px-3 py-1.5 text-xs font-medium text-foreground transition hover:bg-brand hover:text-brand-foreground aria-disabled:opacity-60"
         >
@@ -173,7 +172,7 @@ export function ScreenshotsField({ name, label }: ScreenshotsFieldProps) {
       )}
 
       <input
-        id="screenshots-upload"
+        id={inputId}
         ref={inputRef}
         type="file"
         accept="image/jpeg,image/png,image/webp"

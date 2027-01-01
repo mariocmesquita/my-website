@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  AppWindow,
   Briefcase,
   ChevronLeft,
   ChevronRight,
@@ -25,6 +26,7 @@ const navItems = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/career', label: 'Carreira', icon: Briefcase },
   { href: '/admin/projects', label: 'Projetos', icon: FolderOpen },
+  { href: '/admin/apps', label: 'Apps', icon: AppWindow },
   { href: '/admin/posts', label: 'Posts', icon: FileText },
   { href: '/admin/profile', label: 'Perfil', icon: User },
 ] as const;
