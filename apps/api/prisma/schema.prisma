@@ -83,6 +83,52 @@ model ProjectTranslation {
     @@map("project_translations")
 }
 
+model App {
+    id              String   @id @db.Uuid
+    name            String   @db.VarChar(100)
+    slug            String   @unique @db.VarChar(100)
+    tagline         String   @db.VarChar(200)
+    description     String   @db.Text
+    platform        String   @db.VarChar(50)
+    version         String   @db.VarChar(30)
+    size            String?  @db.VarChar(30)
+    requirements    String?  @db.VarChar(200)
+    downloadUrl     String?  @map("download_url") @db.Text
+    githubUrl       String?  @map("github_url") @db.Text
+    relatedPostSlug String?  @map("related_post_slug") @db.VarChar(200)
+    icon            String?  @db.Text
+    screenshots     Json     @default("[]")
+    features        Json     @default("[]")
+    changelog       Json     @default("[]")
+    featured        Boolean  @default(false)
+    published       Boolean  @default(false)
+    createdAt       DateTime @default(now()) @map("created_at")
+    updatedAt       DateTime @updatedAt @map("updated_at")
+
+    translations AppTranslation[]
+
+    @@map("apps")
+}
+
+model AppTranslation {
+    id           String   @id @db.Uuid
+    appId        String   @map("app_id") @db.Uuid
+    locale       String   @db.VarChar(5)
+    tagline      String   @db.VarChar(200)
+    description  String   @db.Text
+    platform     String   @db.VarChar(50)
+    requirements String?  @db.VarChar(200)
+    features     Json     @default("[]")
+    changelog    Json     @default("[]")
+    createdAt    DateTime @default(now()) @map("created_at")
+    updatedAt    DateTime @updatedAt @map("updated_at")
+
+    app App @relation(fields: [appId], references: [id], onDelete: Cascade)
+
+    @@unique([appId, locale])
+    @@map("app_translations")
+}
+
 model Post {
     id          String    @id @db.Uuid
     title       String    @db.VarChar(200)
