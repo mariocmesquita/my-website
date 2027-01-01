@@ -69,7 +69,7 @@ src/
 │   ├── form/               # FormField, FormButton, FormError, FormTextarea, FormDatePicker, FormSwitch, MarkdownEditor, ScreenshotsField (shared by projects and apps admin)
 │   ├── layout/             # Navbar, Footer, LanguageSwitcher (no Sidebar)
 │   ├── sections/           # HeroSection, HeroAppCard, ProjectsSection, CareerSection, PostsSection, ContactSection
-│   ├── site/               # Public primitives: PageHead, SectionHead, RowLink, BackLink, ImageSlot, DownloadButton (OS-aware)
+│   ├── site/               # Public primitives: PageHead, SectionHead, RowLink, BackLink, ImageSlot, FadeImage, DownloadButton (OS-aware)
 │   └── ui/                 # LikeButton, FilterPopover, Lightbox, ScreenshotDialog, NotTranslatedBanner, shadcn components
 ├── hooks/                  # useZodForm, useProfile, useCareer, useProjects, useApps, usePosts, useLogs, useFilterParams
 ├── http/                   # Pure client fetch functions (auth, profile, career, project, app, post, log)

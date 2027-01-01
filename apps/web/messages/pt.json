@@ -83,7 +83,9 @@
     "relatedPost": "Post: como construí o app",
     "listMeta": "{platform}, {price}, versão {version}",
     "buildingNow": "Construindo agora",
-    "galleryOpen": "Abrir screenshot {index}"
+    "galleryOpen": "Abrir screenshot {index}",
+    "galleryPrevious": "Imagem anterior",
+    "galleryNext": "Próxima imagem"
   },
   "relatedProjects": "Projetos relacionados",
   "relatedPosts": "Posts relacionados",
@@ -92,7 +94,8 @@
     "close": "Fechar",
     "previous": "Anterior",
     "next": "Próximo",
-    "dot": "Screenshot {index}"
+    "dot": "Screenshot {index}",
+    "loading": "Carregando imagem"
   },
   "filter": {
     "placeholder": "Filtrar...",

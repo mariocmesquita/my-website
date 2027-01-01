@@ -1,10 +1,10 @@
 'use client';
 
 import { type ProjectDetail } from '@my-website/schemas/project';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { FadeImage } from '@/components/site/FadeImage';
 import { ScreenshotDialog } from '@/components/ui/ScreenshotDialog';
 
 export function ScreenshotsLightbox({ project }: { project: ProjectDetail }) {
@@ -33,7 +33,7 @@ export function ScreenshotsLightbox({ project }: { project: ProjectDetail }) {
             onClick={() => openAt(i)}
             className="group relative block aspect-[16/10] overflow-hidden bg-tint cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
-            <Image
+            <FadeImage
               src={src}
               alt={`Screenshot ${i + 1} — ${project.title}`}
               fill
