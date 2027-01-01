@@ -60,7 +60,7 @@ export const CreateProjectSchema = z.object({
   bannerImage: z.string().nullable().optional(),
   screenshots: z.array(z.string()).default([]),
   githubLink: z
-    .url("Link do GitHub inválido.")
+    .url({ protocol: /^https?$/, error: "Link do GitHub inválido." })
     .nullable()
     .optional()
     .or(z.literal("")),

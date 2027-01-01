@@ -1,10 +1,22 @@
 import { z } from "zod";
 
 export const SocialLinksSchema = z.object({
-  github: z.url("URL do GitHub inválida.").optional().or(z.literal("")),
-  linkedin: z.url("URL do LinkedIn inválida.").optional().or(z.literal("")),
-  instagram: z.url("URL do Instagram inválida.").optional().or(z.literal("")),
-  youtube: z.url("URL do YouTube inválida.").optional().or(z.literal("")),
+  github: z
+    .url({ protocol: /^https?$/, error: "URL do GitHub inválida." })
+    .optional()
+    .or(z.literal("")),
+  linkedin: z
+    .url({ protocol: /^https?$/, error: "URL do LinkedIn inválida." })
+    .optional()
+    .or(z.literal("")),
+  instagram: z
+    .url({ protocol: /^https?$/, error: "URL do Instagram inválida." })
+    .optional()
+    .or(z.literal("")),
+  youtube: z
+    .url({ protocol: /^https?$/, error: "URL do YouTube inválida." })
+    .optional()
+    .or(z.literal("")),
 });
 
 export const ProfileSchema = z.object({
