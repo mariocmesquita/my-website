@@ -67,7 +67,7 @@ src/
 │   ├── admin/              # LocaleToggle, OtherLocaleDialog, AdminBreadcrumb, AdminSidebar
 │   ├── art/                # Public SVG drawings (SceneArt, RocketArt, MushroomArt); geometry from pure functions in draw.ts
 │   ├── form/               # FormField, FormButton, FormError, FormTextarea, FormDatePicker, FormSwitch, MarkdownEditor, ScreenshotsField (shared by projects and apps admin)
-│   ├── layout/             # Navbar, Footer, LanguageSwitcher (no Sidebar)
+│   ├── layout/             # Navbar (desktop links on top; below md a fixed bottom bar with the 5 destinations), Footer, LanguageSwitcher
 │   ├── sections/           # HeroSection, HeroAppCard, ProjectsSection, CareerSection, PostsSection, ContactSection
 │   ├── site/               # Public primitives: PageHead, SectionHead, RowLink, BackLink, ImageSlot, FadeImage, DownloadButton (OS-aware)
 │   └── ui/                 # LikeButton, FilterPopover, Lightbox, ScreenshotDialog, NotTranslatedBanner, shadcn components

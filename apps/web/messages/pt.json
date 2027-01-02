@@ -2,12 +2,11 @@
   "nav": {
     "projects": "Projetos",
     "blog": "Blog",
-    "closeMenu": "Fechar",
     "career": "Carreira",
     "apps": "Apps",
     "contact": "Contato",
-    "menu": "Menu",
-    "switchLocale": "Mudar idioma para inglês"
+    "switchLocale": "Mudar idioma para inglês",
+    "primary": "Navegação principal"
   },
   "footer": {
     "made": "Feito por mim."
