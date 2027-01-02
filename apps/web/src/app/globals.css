@@ -184,6 +184,13 @@
   body:has(.site) {
     background: var(--color-paper);
   }
+  /* Abaixo de md a barra de navegação é fixa embaixo: sem isto, o elemento focado por teclado
+     pode parar escondido atrás dela. */
+  @media (max-width: 47.99rem) {
+    html:has(.site) {
+      scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    }
+  }
   .site::after {
     content: '';
     position: absolute;
