@@ -7,7 +7,7 @@ export default function PublicLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="site flex flex-col">
+    <div className="site flex flex-col pb-[calc(60px+env(safe-area-inset-bottom))] md:pb-0">
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
