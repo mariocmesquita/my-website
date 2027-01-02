@@ -15,6 +15,8 @@ import {
   type UpsertAppTranslationInput,
 } from './app.schema';
 import { AppsRepository } from './app.repository';
+import { AnalyticsService } from '../analytics/analytics.service';
+import { normalizeSource } from '../analytics/analytics.util';
 
 function slugify(text: string): string {
   return text
@@ -34,7 +36,10 @@ const isNotFoundError = (error: unknown): boolean =>
 export class AppsService {
   private readonly logger = new Logger(AppsService.name);
 
-  constructor(private readonly appsRepository: AppsRepository) {}
+  constructor(
+    private readonly appsRepository: AppsRepository,
+    private readonly analyticsService: AnalyticsService,
+  ) {}
 
   getPublishedList(locale = 'en'): Promise<AppListRow[]> {
     return this.appsRepository.findPublishedList(locale);
@@ -44,6 +49,59 @@ export class AppsService {
     const app = await this.appsRepository.findPublishedDetail(slug, locale);
     if (!app) throw new NotFoundException('App não encontrado.');
     return app;
+  }
+
+  /**
+   * Resolve o destino do download somente a partir de `app.downloads` (banco); nunca da query.
+   * Casa os + label; se o label não casar, usa o primeiro download do mesmo os.
+   */
+  async resolveDownload(
+    slug: string,
+    os: string | undefined,
+    label: string | undefined,
+  ): Promise<{ app: App; os: string; label: string; url: string }> {
+    const app = await this.appsRepository.findBySlug(slug);
+    if (!app || !app.published) throw new NotFoundException('App não encontrado.');
+
+    const downloads = Array.isArray(app.downloads)
+      ? (app.downloads as Partial<Record<'os' | 'url' | 'label', unknown>>[])
+      : [];
+    const sameOs = downloads.filter((d) => d && typeof d.os === 'string' && d.os === os);
+    const wanted = (label ?? '').trim();
+    const file =
+      sameOs.find((d) => (typeof d.label === 'string' ? d.label.trim() : '') === wanted) ??
+      sameOs[0];
+
+    if (!file || typeof file.url !== 'string' || !file.url.startsWith('https://')) {
+      throw new NotFoundException('Download não encontrado.');
+    }
+    return {
+      app,
+      os: file.os as string,
+      label: typeof file.label === 'string' ? file.label.trim() : '',
+      url: file.url,
+    };
+  }
+
+  recordDownload(input: {
+    app: App;
+    os: string;
+    label: string;
+    url: string;
+    src?: string;
+    ip?: string;
+    userAgent?: string;
+  }): Promise<void> {
+    return this.analyticsService.recordDownload({
+      appId: input.app.id,
+      version: input.app.version,
+      os: input.os,
+      label: input.label,
+      fileUrl: input.url,
+      source: normalizeSource(input.src),
+      ip: input.ip,
+      userAgent: input.userAgent,
+    });
   }
 
   getAll(): Promise<AppAdminRow[]> {

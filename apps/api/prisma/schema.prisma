@@ -105,7 +105,8 @@ model App {
     createdAt       DateTime @default(now()) @map("created_at")
     updatedAt       DateTime @updatedAt @map("updated_at")
 
-    translations AppTranslation[]
+    translations   AppTranslation[]
+    downloadEvents AppDownloadEvent[]
 
     @@map("apps")
 }
@@ -235,4 +236,37 @@ model AppLog {
     createdAt DateTime @default(now()) @map("created_at")
 
     @@map("app_logs")
+}
+
+model AppDownloadEvent {
+    id          String   @id @db.Uuid
+    appId       String   @map("app_id") @db.Uuid
+    version     String   @db.VarChar(30)
+    os          String   @db.VarChar(10)
+    label       String   @default("") @db.VarChar(40)
+    fileUrl     String   @map("file_url") @db.Text
+    source      String   @db.VarChar(20)
+    visitorHash String   @map("visitor_hash") @db.VarChar(64)
+    isBot       Boolean  @default(false) @map("is_bot")
+    createdAt   DateTime @default(now()) @map("created_at")
+
+    app App @relation(fields: [appId], references: [id], onDelete: Cascade)
+
+    @@index([appId, createdAt])
+    @@index([appId, version, os])
+    @@map("app_download_events")
+}
+
+model PageView {
+    id           String   @id @db.Uuid
+    path         String   @db.VarChar(200)
+    locale       String   @db.VarChar(5)
+    referrerHost String?  @map("referrer_host") @db.VarChar(100)
+    visitorHash  String   @map("visitor_hash") @db.VarChar(64)
+    isBot        Boolean  @default(false) @map("is_bot")
+    createdAt    DateTime @default(now()) @map("created_at")
+
+    @@index([createdAt])
+    @@index([path, createdAt])
+    @@map("page_views")
 }

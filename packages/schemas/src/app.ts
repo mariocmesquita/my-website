@@ -108,6 +108,12 @@ export const CreateAppSchema = z.object({
     .refine(
       (items) => new Set(items.map((d) => d.url)).size === items.length,
       "Links de download devem ser únicos.",
+    )
+    .refine(
+      (items) =>
+        new Set(items.map((d) => `${d.os}|${d.label.trim()}`)).size ===
+        items.length,
+      "Cada download precisa de um par sistema e rótulo diferente.",
     ),
   githubUrl: z
     .url({ protocol: /^https?$/, error: "Link do GitHub inválido." })

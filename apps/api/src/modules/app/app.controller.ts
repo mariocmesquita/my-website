@@ -11,12 +11,15 @@ import {
   Post,
   Put,
   Query,
+  Req,
+  Res,
   UploadedFile,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { type App, type AppTranslation } from '@generated/prisma';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { type Request, type Response } from 'express';
 
 import { ApiResponse } from '@common/api-response';
 import { FirebaseAuthGuard } from '@common/guards/firebase-auth.guard';
@@ -34,6 +37,7 @@ import {
   type UpdateAppInput,
   type UpsertAppTranslationInput,
 } from './app.schema';
+import { isPrefetch } from '../analytics/analytics.util';
 import { AppsService } from './app.service';
 
 @Controller('apps')
@@ -87,6 +91,35 @@ export class AppsController {
       folder,
     );
     return { data: { url }, message: 'Arquivo enviado com sucesso.' };
+  }
+
+  @Get(':slug/download')
+  async download(
+    @Param('slug') slug: string,
+    @Query('os') os: string | undefined,
+    @Query('label') label: string | undefined,
+    @Query('src') src: string | undefined,
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<void> {
+    const file = await this.appsService.resolveDownload(
+      slug,
+      typeof os === 'string' ? os : undefined,
+      typeof label === 'string' ? label : undefined,
+    );
+
+    if (req.method !== 'HEAD' && !isPrefetch(req.headers)) {
+      await this.appsService.recordDownload({
+        ...file,
+        src: typeof src === 'string' ? src : undefined,
+        ip: req.ip,
+        userAgent: req.headers['user-agent'],
+      });
+    }
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.redirect(HttpStatus.FOUND, file.url);
   }
 
   @Get(':slug')
